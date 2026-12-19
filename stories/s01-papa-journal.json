@@ -1,0 +1,32 @@
+{
+  "id": "s01",
+  "slug": "papa-journal",
+  "status": "pending_review",
+  "series": "baba-meye",
+  "title_bn": "বাবার দেওয়া জার্নাল",
+  "title_en": "The Journal From Papa",
+  "hook_line_bn": "প্রথম পাতায় লেখা: \"এই জার্নালটি সুহানা খানের। — বাবার পক্ষ থেকে।\"",
+  "script_bn": "[softly] একটা জার্নালের প্রথম পাতায় লেখা: \"এই জার্নালটি সুহানা খানের। বাবার পক্ষ থেকে।\" [pause]\nসুহানার প্রথম ছবির শুটিং শেষ হওয়ার পর তিনি নিজেই ইনস্টাগ্রামে এই জার্নালের ছবি দেন। পরের পাতার শিরোনাম ছিল: \"অভিনয় নিয়ে।\" [pause]\nছবিটা দেখে শাহরুখ কমেন্টে লিখলেন, অভিনয় নিয়ে তিনি নিজে যা যা জানেন না, সেটাও ওই পাতায় রেখে দিয়েছেন। যাতে সুহানা শিখতে পারে, আর একদিন বাবাকেও শেখাতে পারে। [pause]\n[warmly] একজন বাবা মেয়ের হাতে তুলে দিলেন নিজের অভিজ্ঞতা, আর নিজের না-জানাটুকুও। [pause]\nআর এই চব্বিশ ডিসেম্বর, \"কিং\" ছবিতে সেই বাবা আর মেয়ে একসাথে পর্দায়। [pause] ফ্যানস অফ এসআরকে।",
+  "subtitle_en": "The first page read: \"This journal belongs to Suhana Khan, by Papa.\" After her first film wrapped, Suhana shared a photo of it. The next page was titled \"On acting.\" Shah Rukh commented that whatever he doesn't know about acting, he had put there too, so she could learn it and teach it back to him. And on December 24, the father and daughter share the screen in King.",
+  "carousel_slides_bn": [
+    "বাবার দেওয়া জার্নাল",
+    "প্রথম পাতা: \"এই জার্নালটি সুহানা খানের। বাবার পক্ষ থেকে।\"",
+    "পরের পাতার শিরোনাম: \"অভিনয় নিয়ে\"",
+    "শাহরুখের কমেন্ট: যা জানি না, সেটাও রেখে গেলাম। তুমি শেখো, তারপর আমাকে শেখাও।",
+    "এখন, \"কিং\" ছবিতে বাবা-মেয়ে একসাথে",
+    "২৪ ডিসেম্বর, ২০২৬ | ফ্যানস অফ এসআরকে"
+  ],
+  "article_bn": "সুহানা খানের প্রথম ছবি \"দ্য আর্চিজ\"-এর শুটিং শেষ হওয়ার পর তিনি ইনস্টাগ্রামে একটি জার্নালের ছবি পোস্ট করেন। জার্নালের প্রথম পাতায় লেখা ছিল, এটি সুহানা খানের, বাবার পক্ষ থেকে। পরের পাতার শিরোনাম ছিল \"অভিনয় নিয়ে\"। ছবিটি দেখে শাহরুখ খান কমেন্টে লেখেন, অভিনয় নিয়ে তিনি যা জানেন না, তা-ও তিনি ওই পাতায় রেখেছেন, যাতে সুহানা শিখতে পারে এবং তাঁকেও শেখাতে পারে। এই বাবা-মেয়ে এবার একসাথে পর্দা ভাগ করছেন সিদ্ধার্থ আনন্দের \"কিং\" ছবিতে, যা মুক্তি পাচ্ছে ২৪ ডিসেম্বর, ২০২৬।",
+  "caption_bn": "একটা খাতা, যেখানে বাবা মেয়েকে অভিনয়ের পাঠ দিয়ে গেছেন। 📖 আর ২৪ ডিসেম্বর, \"কিং\"-এ তাঁরা একসাথে। ❤️\n\nফ্যানস অফ এসআরকে। অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই।",
+  "caption_en": "A journal from a father to his daughter. And on Dec 24, they share the screen in King.\nFans of SRK is a fan page, not affiliated with Shah Rukh Khan.",
+  "hashtags": ["#FansOfSRK", "#ShahRukhKhan", "#SuhanaKhan", "#KING", "#শাহরুখখান", "#সুহানাখান"],
+  "sources": [
+    {"title": "The Quint: SRK gifts a special journal to Suhana ahead of her acting debut", "url": "https://thequint.com/entertainment/celebrities/shah-rukh-khan-gifts-a-special-journal-to-suhana-ahead-of-her-acting-debut"},
+    {"title": "Esquire India / Outlook: King release date Dec 24, 2026", "url": "https://www.outlookindia.com/art-entertainment/king-makers-of-shah-rukh-khan-film-reaffirm-release-date-with-new-teaser"}
+  ],
+  "review_notes": [
+    "কমেন্টের মূল ইংরেজি লাইনটা অনেক লম্বা, তাই স্ক্রিপ্টে ভাবানুবাদ দেওয়া হয়েছে, হুবহু উদ্ধৃতি নয়।",
+    "Quint-এর লেখায় পোস্টের তারিখ আছে (২০ ডিসেম্বর) কিন্তু সাল নেই। তাই স্ক্রিপ্টে সাল দেওয়া হয়নি। সাল যাচাই করা দরকার।",
+    "ElevenLabs: শাহরুখের নাম আর \"সুহানা\" উচ্চারণ টেস্ট করে নেবে।"
+  ]
+}

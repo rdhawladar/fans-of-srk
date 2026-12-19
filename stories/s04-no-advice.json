@@ -1,0 +1,33 @@
+{
+  "id": "s04",
+  "slug": "no-advice",
+  "status": "pending_review",
+  "series": "baba-meye",
+  "title_bn": "যে বাবা উপদেশ দেন না",
+  "title_en": "The Father Who Doesn't Give Advice",
+  "hook_line_bn": "\"আমি ওদের উপদেশ দিই না।\" তবু সুহানা এলে তিনি সিন রিহার্সাল করেন।",
+  "script_bn": "[conversational] শাহরুখ খান নিজের সন্তানদের কোনো উপদেশ দেন না। [pause]\nএক সাক্ষাৎকারে তিনি বলেছেন, আরিয়ান আর সুহানা যেভাবে ভালো মনে করে, সেভাবেই এগোক, এটাই তাঁর ইচ্ছা। আর আজকের দুনিয়া বিনোদনকে কীভাবে দেখে, সে বিষয়ে ওরা তাঁর চেয়ে বেশি জানে, এটাও তিনি মানেন। [pause]\nতবে একটা কাজ তিনি করেন। সুহানা যখন বলে, বাবা, এই দৃশ্যটা তোমার সাথে একবার রিহার্সাল করব, তিনি সময় দেন। [pause]\nআবার অভিনয়ের আগে পড়াশোনা শেষ করার কথা বহুবার বলেছেন। সুহানা আগে অভিনয় আর সিনেমা নিয়ে পড়াশোনা শেষ করুক, তারপর ইন্ডাস্ট্রিতে আসুক। [pause]\n[softly] উপদেশ না দিয়ে পাশে থাকা। হয়তো এটাই একজন বাবার সবচেয়ে কঠিন কাজ। [pause] ফ্যানস অফ এসআরকে।",
+  "subtitle_en": "Shah Rukh has said he doesn't give advice to Aryan and Suhana, wanting them to do things their own way, and admits they know more than he does about how the world views entertainment today. But when Suhana asks him to rehearse a scene, he does. Years earlier he had said she should finish her studies in acting and cinema before entering the industry.",
+  "carousel_slides_bn": [
+    "যে বাবা উপদেশ দেন না",
+    "\"ওরা যেভাবে চায়, সেভাবেই এগোক\"",
+    "আজকের বিনোদন নিয়ে ওরা তাঁর চেয়ে বেশি জানে, এটা তিনি মানেন",
+    "তবু সুহানা চাইলে, তিনি সিন রিহার্সাল করেন",
+    "আগে পড়াশোনা, তারপর অভিনয়",
+    "ফ্যানস অফ এসআরকে"
+  ],
+  "article_bn": "পিংকভিলার একটি প্রতিবেদন অনুযায়ী, শাহরুখ খান বলেছেন তিনি আরিয়ান ও সুহানাকে কোনো উপদেশ দেন না। তিনি চান তারা নিজেদের মতো এগোক, এবং আজকের দিনে বিনোদনকে বিশ্ব কীভাবে দেখে সে বিষয়ে তারা তাঁর চেয়ে বেশি জানে বলেও তিনি স্বীকার করেন। সুহানা কোনো দৃশ্য রিহার্সাল করতে চাইলে তিনি তাতে সাড়া দেন। ২০১৫ সালের দিকে ডেকান ক্রনিকলের এক প্রতিবেদনে জানানো হয়, শাহরুখ চান সুহানা অভিনয় ও সিনেমার পেশাদার পড়াশোনা শেষ করার পরই ইন্ডাস্ট্রিতে আসুক।",
+  "caption_bn": "উপদেশ নয়, পাশে থাকা। 🤍\n\nফ্যানস অফ এসআরকে। অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই।",
+  "caption_en": "Not advice. Just being there.\nFans of SRK is a fan page, not affiliated with Shah Rukh Khan.",
+  "hashtags": ["#FansOfSRK", "#ShahRukhKhan", "#SuhanaKhan", "#AryanKhan", "#শাহরুখখান"],
+  "sources": [
+    {"title": "Pinkvilla: SRK reveals why he doesn't give advice to Suhana and Aryan", "url": "https://www.pinkvilla.com/entertainment/news/shah-rukh-khan-reveals-why-he-doesnt-give-advice-to-kids-suhana-and-aryan-i-do-find-myself-having-less-knowledge-1339240"},
+    {"title": "Deccan Chronicle: Suhana has to learn the craft before thinking of acting", "url": "https://www.deccanchronicle.com/amp/entertainment/bollywood/151218/suhana-has-to-learn-the-craft-before-thinking-of-acting-shah-rukh-kha.html"}
+  ],
+  "review_notes": [
+    "সবচেয়ে দুর্বল সোর্স-কাভারেজ এই গল্পের। দুটোর স্নিপেট পড়ে লেখা। পোস্টের আগে Pinkvilla আর Deccan Chronicle পুরো লেখা খুলে মিলিয়ে নিতে হবে, বিশেষ করে: (১) সাক্ষাৎকারটা কবের, (২) \"আমি উপদেশ দিই না\" বাক্যটা হুবহু কী।",
+    "ডেকান ক্রনিকলের লেখার তারিখ URL থেকে ২০১৫ ডিসেম্বর (১৫১২১৮) ধরা হয়েছে। এটা অনুমান, যাচাই করা দরকার।",
+    "hook_line_bn-এ উদ্ধৃতি-চিহ্নের মধ্যে যে লাইন আছে, সেটা ভাবানুবাদ, শাহরুখের হুবহু কথা নয়। যাচাই না হলে উদ্ধৃতি-চিহ্ন সরিয়ে দাও।",
+    "ঘটনাটা আসলে পুরোনো সাক্ষাৎকার। \"আজ\" বা \"এখন\" বোঝায় এমন কোনো শব্দ ব্যবহার করা হয়নি।"
+  ]
+}
