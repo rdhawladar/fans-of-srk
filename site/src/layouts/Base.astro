@@ -1,0 +1,95 @@
+---
+interface Props { title?: string; description?: string }
+const { title, description = 'শাহরুখ খানের জানা-অজানা গল্প, সোর্সসহ। A fan page for Shah Rukh Khan stories, with sources.' } = Astro.props;
+const full = title ? `${title} · Fans of SRK` : 'Fans of SRK';
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="manifest" href={`${base}manifest.webmanifest`} />
+  <link rel="icon" href={`${base}icons/icon-192.png`} />
+  <link rel="apple-touch-icon" href={`${base}icons/icon-192.png`} />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <link rel="preload" href={`${base}fonts/noto-sans-bengali-bengali-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline define:vars={{ base }}>
+    @font-face{font-family:'NSB';font-weight:400;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-400-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
+    @font-face{font-family:'NSB';font-weight:700;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-700-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
+    @font-face{font-family:'NSB';font-weight:800;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-800-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
+    @font-face{font-family:'NSB';font-weight:400;font-display:swap;src:url('/fonts/noto-sans-bengali-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+    @font-face{font-family:'NSB';font-weight:700;font-display:swap;src:url('/fonts/noto-sans-bengali-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+    @font-face{font-family:'NSB';font-weight:800;font-display:swap;src:url('/fonts/noto-sans-bengali-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+    :root{--bg:#0a0a0a;--bg2:#17130a;--gold:#d4af37;--gold2:#f1d98a;--text:#f5f1e6;--muted:#a39a80}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'NSB',system-ui,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg) 70%) no-repeat,var(--bg);color:var(--text);line-height:1.8;font-size:18px;min-height:100vh;display:flex;flex-direction:column}
+    a{color:var(--gold2)}
+    header,main,footer{width:100%;max-width:880px;margin:0 auto;padding:0 20px}
+    header{display:flex;align-items:center;justify-content:space-between;padding-top:22px;padding-bottom:22px;border-bottom:1px solid rgba(212,175,55,.35)}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:16px;white-space:nowrap}
+    nav{display:flex;align-items:center;gap:16px;font-size:16px}
+    nav a{text-decoration:none;color:var(--text)}
+    .lang{background:var(--gold);color:var(--bg);border:0;border-radius:30px;padding:6px 16px;font:700 15px 'NSB',sans-serif;cursor:pointer}
+    main{flex:1;padding-top:34px;padding-bottom:40px}
+    h1{font-size:2rem;font-weight:800;line-height:1.4;margin-bottom:14px}
+    h2{font-size:1.3rem;font-weight:700;color:var(--gold);margin:30px 0 10px}
+    .lead{color:var(--muted)}
+    .cards{display:grid;gap:18px;margin-top:26px}
+    .card{display:block;border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:20px 22px;text-decoration:none;color:var(--text);background:rgba(23,19,10,.6)}
+    .card:hover{border-color:var(--gold)}
+    .tag{display:inline-block;font-size:14px;font-weight:700;background:var(--gold);color:var(--bg);padding:2px 12px;border-radius:30px;margin-bottom:8px}
+    .card h3{font-size:1.25rem;font-weight:800;line-height:1.5}
+    .card p{color:var(--muted);font-size:16px;margin-top:4px}
+    ol.sources{padding-left:22px}
+    .tags{color:var(--muted);font-size:15px;margin-top:20px}
+    .notice{border-left:4px solid var(--gold);padding:10px 16px;background:rgba(212,175,55,.08);margin:22px 0;font-size:16px}
+    footer{padding-top:22px;padding-bottom:30px;border-top:1px solid rgba(212,175,55,.35);color:var(--muted);font-size:15px}
+    footer strong{color:var(--gold)}
+    [data-l]{display:none}
+    html[data-lang='bn'] [data-l='bn'],html[data-lang='en'] [data-l='en']{display:revert}
+  </style>
+  <script is:inline>
+    (function () {
+      var l = 'bn';
+      try { l = localStorage.getItem('lang') || 'bn'; } catch (e) {}
+      document.documentElement.setAttribute('data-lang', l);
+      document.documentElement.setAttribute('lang', l);
+    })();
+  </script>
+</head>
+<body>
+  <header>
+    <a class="brand" href={base}>
+      <svg viewBox="0 0 64 48" width="38" height="28" fill="currentColor" aria-hidden="true"><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z"/><rect x="6" y="42" width="52" height="5" rx="2"/></svg>
+      Fans of SRK
+    </a>
+    <nav>
+      <a href={base}><span data-l="bn">গল্প</span><span data-l="en">Stories</span></a>
+      <a href={`${base}about/`}><span data-l="bn">পরিচিতি</span><span data-l="en">About</span></a>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language"><span data-l="bn">English</span><span data-l="en">বাংলা</span></button>
+    </nav>
+  </header>
+  <main><slot /></main>
+  <footer>
+    <strong>Fans of SRK</strong> ·
+    <span data-l="bn">অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই।</span>
+    <span data-l="en">Fan page, not affiliated with Shah Rukh Khan.</span>
+  </footer>
+  <script is:inline>
+    document.getElementById('langBtn').addEventListener('click', function () {
+      var n = document.documentElement.getAttribute('data-lang') === 'bn' ? 'en' : 'bn';
+      document.documentElement.setAttribute('data-lang', n);
+      document.documentElement.setAttribute('lang', n);
+      try { localStorage.setItem('lang', n); } catch (e) {}
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>

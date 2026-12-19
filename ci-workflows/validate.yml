@@ -1,0 +1,19 @@
+name: Validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Story rules (sources, disclaimer, no minors, 4-6 slides)
+        run: node tools/validate-stories.mjs
+      - name: Site builds (live mode, approved stories only)
+        run: npm ci --prefix site && npm --prefix site run build
+      - name: Video templates type-check
+        run: cd video && npm ci && npx tsc -p .

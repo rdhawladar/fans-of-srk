@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { stories, seriesLabel } from '../stories';
+const base = import.meta.env.BASE_URL;
+---
+<Base>
+  <h1><span data-l="bn">শাহরুখ খানের গল্প, সোর্সসহ</span><span data-l="en">Shah Rukh Khan stories, with sources</span></h1>
+  <p class="lead">
+    <span data-l="bn">প্রকাশ্য সূত্র থেকে সত্যি গল্প। প্রতিটা গল্পের নিচে সোর্স দেওয়া আছে। ২৪ ডিসেম্বর, ২০২৬: “কিং”।</span>
+    <span data-l="en">True stories from public sources, each one cited. December 24, 2026: KING.</span>
+  </p>
+  {stories.length === 0 ? (
+    <div class="notice"><span data-l="bn">নতুন গল্প শিগগিরই আসছে।</span><span data-l="en">New stories coming soon.</span></div>
+  ) : (
+    <div class="cards">
+      {stories.map((s) => (
+        <a class="card" href={`${base}stories/${s.slug}/`}>
+          <span class="tag"><span data-l="bn">{(seriesLabel[s.series] ?? seriesLabel.family).bn}</span><span data-l="en">{(seriesLabel[s.series] ?? seriesLabel.family).en}</span></span>
+          <h3><span data-l="bn">{s.title_bn}</span><span data-l="en">{s.title_en}</span></h3>
+          <p><span data-l="bn">{s.hook_line_bn}</span><span data-l="en">{s.subtitle_en.split('. ')[0]}.</span></p>
+        </a>
+      ))}
+    </div>
+  )}
+</Base>

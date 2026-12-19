@@ -1,0 +1,45 @@
+# 11:00 PM Bangladesh time (17:00 UTC): research + draft ONE new story, then open a pull request for human review.
+# Nothing is published from this workflow. Approving = set "status": "approved" in the PR, then merge.
+name: Nightly research
+on:
+  schedule:
+    - cron: '0 17 * * *'
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: 'Story theme (baba-meye, career, family, ...)'
+        default: 'baba-meye'
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Draft a story
+        if: env.HAS_KEY == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STORY_THEME: ${{ inputs.theme || 'baba-meye' }}
+        run: node tools/nightly-research.mjs
+      - name: Skipped (no ANTHROPIC_API_KEY secret)
+        if: env.HAS_KEY != 'true'
+        run: echo "Add the ANTHROPIC_API_KEY repository secret to enable nightly drafts."
+      - name: Open review PR
+        if: env.HAS_KEY == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: draft/${{ github.run_id }}
+          commit-message: 'Draft story for review'
+          title: 'Review: new story draft'
+          body: |
+            Auto-drafted story (status `pending_review`). Please check every fact against the listed sources and the `review_notes`.
+
+            **To approve from your phone:** edit the JSON file in this PR, change `"status": "pending_review"` to `"status": "approved"`, then merge.
+            **To reject:** close the PR.

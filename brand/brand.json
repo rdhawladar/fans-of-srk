@@ -1,0 +1,23 @@
+{
+  "name": "Fans of SRK",
+  "name_bn": "ফ্যানস অফ এসআরকে",
+  "disclaimer_en": "Fan page, not affiliated with Shah Rukh Khan",
+  "disclaimer_bn": "অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই",
+  "colors": {
+    "bg": "#0a0a0a",
+    "bg2": "#17130a",
+    "gold": "#d4af37",
+    "goldLight": "#f1d98a",
+    "text": "#f5f1e6",
+    "muted": "#a39a80"
+  },
+  "fonts": {
+    "family": "Noto Sans Bengali",
+    "note": "Bundled from @fontsource/noto-sans-bengali (SIL OFL 1.1)"
+  },
+  "rules": [
+    "No official logos or official-style branding.",
+    "No real photos or film clips in automated output.",
+    "Every claim needs a source; every script needs human approval."
+  ]
+}

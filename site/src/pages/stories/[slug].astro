@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { stories } from '../../stories';
+export function getStaticPaths() {
+  return stories.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+---
+<Base title={s.title_bn} description={s.hook_line_bn}>
+  <h1><span data-l="bn">{s.title_bn}</span><span data-l="en">{s.title_en}</span></h1>
+  <p data-l="bn">{s.article_bn}</p>
+  <p data-l="en">{s.subtitle_en}</p>
+  <h2><span data-l="bn">সূত্র</span><span data-l="en">Sources</span></h2>
+  <ol class="sources">
+    {s.sources.map((src) => (<li><a href={src.url} rel="noopener noreferrer" target="_blank">{src.title}</a></li>))}
+  </ol>
+  <p class="tags">{s.hashtags.join(' ')}</p>
+  <div class="notice">
+    <span data-l="bn">এটি অনুরাগীদের তৈরি লেখা। তথ্য প্রকাশ্য সূত্র থেকে নেওয়া। ভুল চোখে পড়লে জানান।</span>
+    <span data-l="en">Fan-made write-up based on public sources. If you spot a mistake, let us know.</span>
+  </div>
+</Base>

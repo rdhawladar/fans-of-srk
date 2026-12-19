@@ -1,0 +1,92 @@
+# Runs when approved content lands on main. Only stories with "status": "approved" are voiced, rendered and published.
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: ['stories/**', 'site/**', 'brand/**', 'tools/**', 'video/**']
+  workflow_dispatch:
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.p.outputs.ids }}
+      count: ${{ steps.p.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: p
+        run: |
+          node tools/validate-stories.mjs
+          ids=$(node tools/list-approved.mjs)
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "count=$(node -e "console.log(JSON.parse(process.argv[1]).length)" "$ids")" >> "$GITHUB_OUTPUT"
+
+  site:
+    runs-on: ubuntu-latest
+    needs: plan
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --prefix site
+      - run: npm --prefix site run build
+      - name: Deploy to Cloudflare Pages
+        if: env.HAS_CF == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site/dist --project-name=${{ vars.CF_PAGES_PROJECT }}
+      - name: Keep the built site as an artifact
+        uses: actions/upload-artifact@v4
+        with: { name: site, path: site/dist }
+
+  media:
+    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    env:
+      HAS_EL: ${{ secrets.ELEVENLABS_API_KEY != '' && vars.ELEVENLABS_VOICE_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm ci --prefix video
+      - name: Photocard + carousel PNGs
+        run: node tools/render-cards.mjs ${{ matrix.id }}
+      - name: Posting pack (captions, hashtags, time slots, sources)
+        run: node tools/export-captions.mjs ${{ matrix.id }}
+      - name: Narration (ElevenLabs)
+        if: env.HAS_EL == 'true'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+        run: node tools/tts.mjs ${{ matrix.id }}
+      - name: Reel (9:16) and YouTube (16:9)
+        if: env.HAS_EL == 'true'
+        working-directory: video
+        run: |
+          node render.mjs ${{ matrix.id }} reel --audio=../out/audio/${{ matrix.id }}.mp3
+          node render.mjs ${{ matrix.id }} youtube --audio=../out/audio/${{ matrix.id }}.mp3
+      - name: No ElevenLabs credentials, videos skipped
+        if: env.HAS_EL != 'true'
+        run: echo "Set secret ELEVENLABS_API_KEY and variable ELEVENLABS_VOICE_ID to render voiced videos."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: media-${{ matrix.id }}
+          path: |
+            out/cards/${{ matrix.id }}-*
+            out/posts/${{ matrix.id }}.md
+            out/video/${{ matrix.id }}-*.mp4
+            out/audio/${{ matrix.id }}.mp3
