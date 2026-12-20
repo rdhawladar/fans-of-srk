@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: plan
     env:
-      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' && vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != '' }}
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@v4
@@ -40,13 +40,22 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --prefix site
       - run: npm --prefix site run build
-      - name: Deploy to Cloudflare Pages
-        if: env.HAS_CF == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site/dist --project-name=${{ vars.CF_PAGES_PROJECT }}
+      # Vercel serves the site this job already built (Build Output API), so Vercel runs no build of its own
+      # and only approved stories ever reach it.
+      - name: Deploy to Vercel
+        if: env.HAS_VERCEL == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          rm -rf .vercel/output && mkdir -p .vercel/output
+          cp -R site/dist .vercel/output/static
+          echo '{"version":3}' > .vercel/output/config.json
+          npx --yes vercel@69 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Deploy skipped
+        if: env.HAS_VERCEL != 'true'
+        run: echo "Add the VERCEL_TOKEN secret and the VERCEL_ORG_ID / VERCEL_PROJECT_ID variables to deploy the site."
       - name: Keep the built site as an artifact
         uses: actions/upload-artifact@v4
         with: { name: site, path: site/dist }

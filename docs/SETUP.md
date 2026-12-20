@@ -7,7 +7,7 @@ Never paste API keys or tokens into chat. Everything secret goes in
 - [ ] Facebook page, Instagram and YouTube channel named **Fans of SRK**. Bio: "Fan page, not affiliated with Shah Rukh Khan".
 - [ ] ElevenLabs paid plan (commercial licence needed for monetised videos). Pick ONE neutral narrator voice. Never clone SRK or his family.
 - [ ] Buffer or Metricool account (scheduling, already approved by YouTube/Meta).
-- [ ] Domain (for example fansofsrk.com) and a Cloudflare account.
+- [ ] Domain (for example fansofsrk.com) and a Vercel account (see "Vercel project" below).
 - [ ] Google Cloud project with YouTube Data API v3, then submit the audit form (see `youtube-audit-draft.md`). Until it is approved, API uploads from a new project stay private, so schedule through Buffer/Metricool.
 
 ## 2. Repo settings (you)
@@ -21,9 +21,17 @@ Never paste API keys or tokens into chat. Everything secret goes in
 | `ANTHROPIC_API_KEY` | secret | nightly research |
 | `ELEVENLABS_API_KEY` | secret | narration |
 | `ELEVENLABS_VOICE_ID` | variable | narration |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secrets | site deploy |
-| `CF_PAGES_PROJECT` | variable | site deploy (Pages project name) |
+| `VERCEL_TOKEN` | secret | site deploy |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | variables | site deploy (which Vercel project) |
 | `SITE_URL` | variable | canonical URL, e.g. `https://fansofsrk.com` |
+
+### Vercel project
+The Publish workflow builds the site itself (only approved stories) and hands Vercel the finished files, so Vercel never builds from the repo. `vercel.json` turns off Vercel's own Git deploys in case the repo gets connected.
+1. On your machine, in the repo: `npx vercel link` and create a new project (for example `fans-of-srk`). It writes `.vercel/project.json` (ignored by git).
+2. Copy `orgId` and `projectId` from that file into the `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` variables.
+3. Create a token at vercel.com → Account Settings → Tokens, scoped to that team, and save it as the `VERCEL_TOKEN` secret.
+4. Add the domain in the Vercel project (Settings → Domains), then set `SITE_URL` to it.
+5. Run Actions → Publish → Run workflow, and check the "Deploy to Vercel" step.
 
 Optional: `ELEVENLABS_MODEL` (default `eleven_v3`; `eleven_v4` also speaks Bangla). The script checks the model list and tells you what is available.
 

@@ -7,3 +7,4 @@ dist/
 video/public/audio/
 *.mp3
 *.mp4
+.vercel/
