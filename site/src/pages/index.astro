@@ -1,14 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import { stories, seriesLabel } from '../stories';
+import { stories, seriesLabel, releaseLine, trailerId } from '../stories';
 const base = import.meta.env.BASE_URL;
 ---
 <Base>
   <h1><span data-l="bn">শাহরুখ খানের গল্প, সোর্সসহ</span><span data-l="en">Shah Rukh Khan stories, with sources</span></h1>
   <p class="lead">
-    <span data-l="bn">প্রকাশ্য সূত্র থেকে সত্যি গল্প। প্রতিটা গল্পের নিচে সোর্স দেওয়া আছে। ২৪ ডিসেম্বর, ২০২৬: “কিং”।</span>
-    <span data-l="en">True stories from public sources, each one cited. December 24, 2026: KING.</span>
+    <span data-l="bn">প্রকাশ্য সূত্র থেকে সত্যি গল্প। প্রতিটা গল্পের নিচে সোর্স দেওয়া আছে। {releaseLine?.bn}</span>
+    <span data-l="en">True stories from public sources, each one cited. {releaseLine?.en}</span>
   </p>
+  {trailerId && releaseLine ? (
+    <section class="trailer">
+      <h2><span data-l="bn">অফিশিয়াল ট্রেলার</span><span data-l="en">Official trailer</span></h2>
+      <div class="video">
+        <iframe src={`https://www.youtube-nocookie.com/embed/${trailerId}`} title="KING | Official Hindi Trailer (Red Chillies Entertainment)" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <p class="credit"><span data-l="bn">ভিডিও: রেড চিলিজ এন্টারটেইনমেন্টের অফিশিয়াল YouTube চ্যানেল থেকে এমবেড করা।</span><span data-l="en">Embedded from the official Red Chillies Entertainment YouTube channel.</span></p>
+    </section>
+  ) : null}
   {stories.length === 0 ? (
     <div class="notice"><span data-l="bn">নতুন গল্প শিগগিরই আসছে।</span><span data-l="en">New stories coming soon.</span></div>
   ) : (

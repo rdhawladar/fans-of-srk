@@ -25,7 +25,11 @@ Never paste API keys or tokens into chat. Everything secret goes in
 | `CF_PAGES_PROJECT` | variable | site deploy (Pages project name) |
 | `SITE_URL` | variable | canonical URL, e.g. `https://fansofsrk.com` |
 
-Optional: `ELEVENLABS_MODEL` (default `eleven_v3`; the script checks the model list and tells you what is available).
+Optional: `ELEVENLABS_MODEL` (default `eleven_v3`; `eleven_v4` also speaks Bangla). The script checks the model list and tells you what is available.
+
+ElevenLabs key permissions: **Text to Speech** is required; **Models: read** is optional (without it the model check is skipped). Use a paid plan's key for anything you publish: free-plan audio is not licensed for commercial use.
+
+Contact for the privacy page: set `contact_email` in `brand/brand.json` (empty = "message our Facebook page"). The YouTube audit needs a working contact.
 Every step that needs a secret is skipped with a message when the secret is missing.
 
 ## 4. Review rules for every script

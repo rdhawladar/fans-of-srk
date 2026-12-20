@@ -26,7 +26,15 @@ npm run cards                       # out/cards/<id>-<slug>/photocard.png, carou
 (cd site && npm ci && INCLUDE_DRAFTS=1 npm run build)   # preview site with drafts
 (cd video && npm ci && npx remotion studio src/index.ts) # preview videos
 ALLOW_UNAPPROVED=1 node video/render.mjs s01 reel --frames=0-90 --scale=0.5   # quick test render
+node tools/tts.mjs s01                                     # approved story → out/audio/s01.mp3 + s01.timing.json
+node video/render.mjs s01 reel --audio=out/audio/s01.mp3   # scenes follow the narration's timestamps
+CHROME_PATH=... node tools/make-og.mjs                     # site/public/og.png (social preview)
 ```
+
+## Dates and countdowns
+- `brand/brand.json` → `release.date` (24 Dec 2026) drives the video outro ("২৪ ডিসেম্বর / বড় পর্দায় “কিং”" before, "এখন বড় পর্দায়" for 30 days after) and the home page line.
+- A story can write `{{days_bn}}` (Bangla words, "চার") and `{{days_en}}` ("4 days"). They are filled for the story date: `STORY_DATE=YYYY-MM-DD`, default today in Bangladesh. From release day on, such a story is skipped everywhere (cards, captions, voice, video, site).
+- The site rebuilds every night at 00:05 Bangladesh time so these texts stay current. The trailer on the home page is an **embed** of `release.trailer_youtube_id` from the official Red Chillies channel.
 
 ## Daily flow
 1. 11 PM Bangladesh time, the **Nightly research** workflow drafts one story and opens a pull request.

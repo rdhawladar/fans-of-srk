@@ -1,9 +1,12 @@
 # Runs when approved content lands on main. Only stories with "status": "approved" are voiced, rendered and published.
+# Also rebuilds the site (only the site) every night just after midnight Bangladesh time, so countdown and release texts stay current.
 name: Publish
 on:
   push:
     branches: [main]
     paths: ['stories/**', 'site/**', 'brand/**', 'tools/**', 'video/**']
+  schedule:
+    - cron: '5 18 * * *'
   workflow_dispatch:
 concurrency:
   group: publish
@@ -51,7 +54,7 @@ jobs:
   media:
     runs-on: ubuntu-latest
     needs: plan
-    if: needs.plan.outputs.count != '0'
+    if: needs.plan.outputs.count != '0' && github.event_name != 'schedule'
     strategy:
       fail-fast: false
       matrix:

@@ -29,6 +29,6 @@ No personal data of other people is collected or stored. Uploaded content is the
 Expected use: a handful of uploads per day, well within the default `videos.insert` quota. The audit is requested so that API-uploaded videos can be public instead of locked private.
 
 ## Required links (add yours)
-- Privacy policy URL: [PUBLISH ONE ON THE SITE, e.g. https://fansofsrk.com/about/]
+- Privacy policy URL: [SITE_URL]/privacy/ (published on the site; set `contact_email` in brand/brand.json first)
 - Terms of service URL: [IF ANY]
 - Screencast of the OAuth consent flow and an upload: [RECORD AND LINK]

@@ -3,6 +3,8 @@ interface Props { title?: string; description?: string }
 const { title, description = 'শাহরুখ খানের জানা-অজানা গল্প, সোর্সসহ। A fan page for Shah Rukh Khan stories, with sources.' } = Astro.props;
 const full = title ? `${title} · Fans of SRK` : 'Fans of SRK';
 const base = import.meta.env.BASE_URL;
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
 <html lang="bn">
@@ -15,8 +17,16 @@ const base = import.meta.env.BASE_URL;
   <link rel="manifest" href={`${base}manifest.webmanifest`} />
   <link rel="icon" href={`${base}icons/icon-192.png`} />
   <link rel="apple-touch-icon" href={`${base}icons/icon-192.png`} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Fans of SRK" />
+  <meta property="og:url" content={canonical} />
   <meta property="og:title" content={full} />
   <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href={`${base}fonts/noto-sans-bengali-bengali-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <style is:inline define:vars={{ base }}>
     @font-face{font-family:'NSB';font-weight:400;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-400-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
@@ -47,9 +57,14 @@ const base = import.meta.env.BASE_URL;
     .card p{color:var(--muted);font-size:16px;margin-top:4px}
     ol.sources{padding-left:22px}
     .tags{color:var(--muted);font-size:15px;margin-top:20px}
+    .video{position:relative;aspect-ratio:16/9;border:1px solid rgba(212,175,55,.45);border-radius:10px;overflow:hidden;background:#000}
+    .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .credit{color:var(--muted);font-size:14px;margin-top:8px}
     .notice{border-left:4px solid var(--gold);padding:10px 16px;background:rgba(212,175,55,.08);margin:22px 0;font-size:16px}
     footer{padding-top:22px;padding-bottom:30px;border-top:1px solid rgba(212,175,55,.35);color:var(--muted);font-size:15px}
     footer strong{color:var(--gold)}
+    main p+p{margin-top:12px}
+    @media (max-width:480px){header{gap:12px}.brand{letter-spacing:1px;font-size:14px;gap:6px}.brand svg{width:30px;height:22px}nav{gap:10px;font-size:15px}.lang{padding:5px 12px;font-size:14px}}
     [data-l]{display:none}
     html[data-lang='bn'] [data-l='bn'],html[data-lang='en'] [data-l='en']{display:revert}
   </style>
@@ -79,6 +94,7 @@ const base = import.meta.env.BASE_URL;
     <strong>Fans of SRK</strong> ·
     <span data-l="bn">অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই।</span>
     <span data-l="en">Fan page, not affiliated with Shah Rukh Khan.</span>
+    · <a href={`${base}privacy/`}><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy policy</span></a>
   </footer>
   <script is:inline>
     document.getElementById('langBtn').addEventListener('click', function () {
