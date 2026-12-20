@@ -1,16 +1,17 @@
 // Nightly: asks Claude (with web search) to research ONE new true, public SRK story and draft it in our JSON format.
 // The draft is always written as status "pending_review". A human must approve before anything is published.
 //   ANTHROPIC_API_KEY  required (GitHub Secret)
-//   ANTHROPIC_MODEL    optional, default claude-sonnet-5-5
+//   ANTHROPIC_MODEL    optional, default claude-opus-5
 //   STORY_THEME        optional hint, e.g. "baba-meye" or "career"
 import fs from 'node:fs';
+import Anthropic from '@anthropic-ai/sdk';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, loadStories } from './lib.mjs';
 
 const key = process.env.ANTHROPIC_API_KEY;
 if (!key) { console.error('✗ ANTHROPIC_API_KEY is not set.'); process.exit(3); }
-const model = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+const model = process.env.ANTHROPIC_MODEL || 'claude-opus-5';
 const theme = process.env.STORY_THEME || 'baba-meye';
 
 const existing = loadStories();
@@ -21,7 +22,7 @@ const example = JSON.stringify(
 
 const system = `You write drafts for "Fans of SRK", a Bangla-first fan page for Shah Rukh Khan (NOT official).
 RULES (never break):
-- Only true, public stories. Every claim must be backed by a source URL you actually found by searching. No invented quotes or events.
+- Only true, public stories. Every claim must be backed by a source URL you actually found by searching and then opened with web_fetch. A search snippet alone is not enough: if you could not read the full article, say so in review_notes. No invented quotes or events.
 - Direct quotes: under 15 words, one per source, only if you saw the exact words. Otherwise paraphrase.
 - Never mention or build stories about minors (AbRam). Suhana and Aryan are adults; use only public topics.
 - Do not imitate anyone's voice or face. Do not speculate about private matters, health or relationships rumours.
@@ -38,26 +39,36 @@ Stories we already have (do NOT repeat): ${existing.map((s) => `${s.id} ${s.titl
 Research one NEW story with web search, then draft it with id "${id}" and slug in lowercase-with-dashes.
 Example of the exact shape:\n${example}`;
 
+const client = new Anthropic({ apiKey: key });
 async function call(messages) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({
-      model, max_tokens: 8000, system, messages,
-      tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 8 }],
-    }),
-  });
-  const body = await res.json();
-  if (!res.ok) { console.error('✗ API error', res.status, JSON.stringify(body).slice(0, 500)); process.exit(1); }
-  return body;
+  try {
+    // Streaming keeps a long search-and-write turn clear of HTTP timeouts.
+    // fallbacks: "default" re-runs a policy-declined request on a fallback model inside the same call.
+    return await client.beta.messages.stream({
+      model, max_tokens: 32000, system, messages,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      tools: [
+        { type: 'web_search_20260209', name: 'web_search', max_uses: 8 },
+        { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 8 },
+      ],
+    }).finalMessage();
+  } catch (e) {
+    console.error('✗ API error', e.status ?? '', String(e.message).slice(0, 500));
+    process.exit(1);
+  }
 }
 
 let messages = [{ role: 'user', content: user }];
 let reply = await call(messages);
-for (let i = 0; i < 3 && reply.stop_reason === 'pause_turn'; i++) {
+for (let i = 0; i < 5 && reply.stop_reason === 'pause_turn'; i++) {
   messages = [...messages, { role: 'assistant', content: reply.content }];
   reply = await call(messages);
 }
+if (reply.stop_reason === 'refusal') { console.error('✗ model declined:', JSON.stringify(reply.stop_details)); process.exit(1); }
+if (reply.stop_reason !== 'end_turn') { console.error('✗ stopped early:', reply.stop_reason); process.exit(1); }
+const u = reply.usage;
+console.log(`model ${reply.model}; tokens in ${u.input_tokens}, out ${u.output_tokens}; searches ${u.server_tool_use?.web_search_requests ?? 0}`);
 
 const text = reply.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
 const m = text.match(/```json\s*([\s\S]*?)```/);
