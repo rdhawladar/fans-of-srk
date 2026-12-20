@@ -61,9 +61,56 @@ export function sceneDurations(scenes: string[], narrationSec?: number): number[
   return est.map((d) => (d / total) * narrationSec);
 }
 
+// Per-character timestamps from ElevenLabs (tools/tts.mjs writes them next to the mp3).
+export type Timing = {
+  text: string;
+  alignment: { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] };
+};
+
+// When each scene's first word is spoken, in seconds from the start of the narration.
+// Returns null if the timing doesn't belong to this exact script (then callers fall back to estimates).
+export function sceneStartsFromTiming(script: string, scenes: string[], timing: Timing): number[] | null {
+  const a = timing.alignment;
+  if (timing.text !== script || a.characters.join('') !== script) return null;
+  // spoken characters: everything except whitespace and [tags], the same ones splitScenes keeps
+  const spoken: { ch: string; t: number }[] = [];
+  let inTag = false;
+  a.characters.forEach((entry, i) => {
+    for (const ch of entry) {
+      if (ch === '[') inTag = true;
+      else if (ch === ']') inTag = false;
+      else if (!inTag && !/\s/.test(ch)) spoken.push({ ch, t: a.character_start_times_seconds[i] });
+    }
+  });
+  const starts: number[] = [];
+  let k = 0;
+  for (const scene of scenes) {
+    const chars = [...scene].filter((c) => !/\s/.test(c));
+    if (chars.some((c, j) => spoken[k + j]?.ch !== c)) return null;
+    starts.push(spoken[k].t);
+    k += chars.length;
+  }
+  return k === spoken.length ? starts : null;
+}
+
+// Scene lengths in seconds: from the real narration when timing is available, otherwise estimated
+// and stretched to the narration length. The first scene starts with the audio, the last one ends with it.
+export function sceneSeconds(scenes: string[], narrationSec?: number, script?: string, timing?: Timing): number[] {
+  const starts = timing && script ? sceneStartsFromTiming(script, scenes, timing) : null;
+  if (!starts) return sceneDurations(scenes, narrationSec);
+  const end = narrationSec ?? timing!.alignment.character_end_times_seconds.at(-1)!;
+  return starts.map((s, i) => (i + 1 < starts.length ? starts[i + 1] : end) - (i === 0 ? 0 : s));
+}
+
+// Caption lines of at most `words` words that never run across a sentence end.
 export function englishChunks(text: string, words = 9): string[] {
-  const w = text.replace(/\s+/g, ' ').trim().split(' ');
+  const sentences = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?]["”]?) /);
   const out: string[] = [];
-  for (let i = 0; i < w.length; i += words) out.push(w.slice(i, i + words).join(' '));
+  for (const s of sentences) {
+    const w = s.split(' ');
+    const n = Math.ceil(w.length / words);
+    const per = Math.ceil(w.length / n); // even split: 10 words → 5 + 5, not 9 + 1
+    for (let i = 0; i < w.length; i += per) out.push(w.slice(i, i + per).join(' '));
+  }
   return out;
 }

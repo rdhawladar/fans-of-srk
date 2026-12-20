@@ -4,7 +4,8 @@ import {
   spring, staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import { loadFont } from '@remotion/fonts';
-import { englishChunks, FPS, INTRO_S, OUTRO_S, sceneDurations, splitScenes, Story } from './scenes';
+import { englishChunks, FPS, INTRO_S, OUTRO_S, sceneSeconds, splitScenes, Story, Timing } from './scenes';
+import brand from '../../brand/brand.json';
 
 const C = { bg: '#0a0a0a', bg2: '#17130a', gold: '#d4af37', goldLight: '#f1d98a', text: '#f5f1e6', muted: '#a39a80' };
 const BRAND = 'Fans of SRK';
@@ -15,7 +16,17 @@ export type Props = {
   story: Story;
   audioSrc?: string; // file inside video/public, e.g. "audio/s01.mp3"
   narrationSec?: number; // measured by render.mjs / calculateMetadata
+  timing?: Timing; // per-character narration timestamps from tools/tts.mjs
+  today?: string; // YYYY-MM-DD (Bangladesh), set by render.mjs; picks the outro text
 };
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const bnDate = (iso: string) => {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${String(d).replace(/\d/g, (x) => BN_DIGITS[Number(x)])} ${BN_MONTHS[m - 1]}`;
+};
+const dhakaToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
 
 const bengaliRange = 'U+0980-09FF,U+200C-200D,U+25CC';
 const latinRange = 'U+0000-00FF,U+2000-206F,U+20AC';
@@ -66,12 +77,11 @@ const KineticText: React.FC<{ text: string; size: number; vertical: boolean }> =
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // mark words that sit inside quotation marks
+  // (a closing quote can sit mid-word, e.g. "ডাঙ্কি"-র, so walk every character)
   let inQ = false;
   const words = text.split(' ').map((w) => {
-    const startsQ = /^["“]/.test(w);
-    if (startsQ) inQ = true;
-    const q = inQ;
-    if (/["”]$/.test(w) || /["”][।?!,:]*$/.test(w)) inQ = false;
+    const q = inQ || /["“]/.test(w);
+    for (const ch of w) inQ = ch === '"' ? !inQ : ch === '“' ? true : ch === '”' ? false : inQ;
     return { w, q };
   });
   const step = Math.max(2, Math.min(5, Math.round(70 / words.length)));
@@ -117,36 +127,50 @@ const Intro: React.FC<{ title: string; vertical: boolean }> = ({ title, vertical
   );
 };
 
-const Outro: React.FC<{ vertical: boolean }> = ({ vertical }) => {
+// Before release: "২৪ ডিসেম্বর / বড় পর্দায় “কিং”". Release day and the 30 days after: "“কিং” / এখন বড় পর্দায়". Later: no film line.
+const Outro: React.FC<{ vertical: boolean; today: string }> = ({ vertical, today }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 200 } });
+  const { date, title_bn } = brand.release;
+  const daysLeft = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+  const [line1, line2] = daysLeft >= 1 ? [bnDate(date), `বড় পর্দায় “${title_bn}”`]
+    : daysLeft > -30 ? [`“${title_bn}”`, daysLeft === 0 ? 'আজ থেকে বড় পর্দায়' : 'এখন বড় পর্দায়']
+    : [null, null];
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 28, padding: 90, opacity: s }}>
       <Crown size={vertical ? 140 : 110} />
-      <div style={{ fontSize: vertical ? 64 : 56, fontWeight: 800, textAlign: 'center', lineHeight: 1.4 }}>
-        ২৪ ডিসেম্বর<br /><span style={{ color: C.goldLight }}>বড় পর্দায় “কিং”</span>
-      </div>
+      {line1 ? (
+        <div style={{ fontSize: vertical ? 64 : 56, fontWeight: 800, textAlign: 'center', lineHeight: 1.4 }}>
+          {line1}<br /><span style={{ color: C.goldLight }}>{line2}</span>
+        </div>
+      ) : null}
       <div style={{ fontSize: vertical ? 34 : 30, color: C.text, textAlign: 'center' }}>ফলো করুন · {BRAND}</div>
       <div style={{ fontSize: vertical ? 26 : 24, color: C.muted, textAlign: 'center', marginTop: 20 }}>{DISCLAIMER_EN}</div>
     </AbsoluteFill>
   );
 };
 
-export const StoryVideo: React.FC<Props & { vertical: boolean }> = ({ story, audioSrc, narrationSec, vertical }) => {
+export const StoryVideo: React.FC<Props & { vertical: boolean }> = ({ story, audioSrc, narrationSec, timing, today, vertical }) => {
   useFonts();
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const pad = vertical ? 92 : 80;
   const scenes = splitScenes(story.script_bn);
-  const durs = sceneDurations(scenes, narrationSec).map((d) => Math.round(d * FPS));
+  // round scene boundaries (not lengths) to frames, so rounding never drifts away from the audio
+  const secs = sceneSeconds(scenes, narrationSec, story.script_bn, timing);
+  const edges = secs.reduce<number[]>((acc, d) => [...acc, acc[acc.length - 1] + d], [0]).map((t) => Math.round(t * FPS));
+  const durs = edges.slice(1).map((e, i) => e - edges[i]);
   const introF = Math.round(INTRO_S * FPS);
   const outroF = Math.round(OUTRO_S * FPS);
   const narrF = durs.reduce((a, b) => a + b, 0);
   const starts = durs.reduce<number[]>((acc, d, i) => { acc.push(i === 0 ? introF : acc[i - 1] + durs[i - 1]); return acc; }, []);
+  // English captions get screen time in proportion to their length
   const chunks = englishChunks(story.subtitle_en);
-  const chunkF = Math.max(1, Math.floor(narrF / chunks.length));
-  const chunkIdx = Math.min(chunks.length - 1, Math.max(0, Math.floor((f - introF) / chunkF)));
+  const total = chunks.reduce((a, c) => a + c.length, 0);
+  let acc = 0;
+  const chunkEnds = chunks.map((c) => introF + Math.round(((acc += c.length) / total) * narrF));
+  const chunkIdx = Math.max(0, Math.min(chunks.length - 1, chunkEnds.findIndex((e) => f < e)));
   const inNarr = f >= introF && f < introF + narrF;
   const size = vertical ? 80 : 76;
 
@@ -162,7 +186,7 @@ export const StoryVideo: React.FC<Props & { vertical: boolean }> = ({ story, aud
           </AbsoluteFill>
         </Sequence>
       ))}
-      <Sequence from={introF + narrF} durationInFrames={outroF}><Outro vertical={vertical} /></Sequence>
+      <Sequence from={introF + narrF} durationInFrames={outroF}><Outro vertical={vertical} today={today ?? dhakaToday()} /></Sequence>
       {inNarr ? (
         <div style={{ position: 'absolute', left: pad + 24, right: pad + 24, bottom: pad + (vertical ? 150 : 70), textAlign: 'center', fontSize: vertical ? 38 : 34, color: C.goldLight, lineHeight: 1.45, fontWeight: 700, textShadow: '0 2px 12px rgba(0,0,0,.8)' }}>
           {chunks[chunkIdx]}

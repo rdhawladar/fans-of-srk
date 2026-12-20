@@ -17,6 +17,8 @@ for (const s of loadStories()) {
   const n = (s.carousel_slides_bn || []).length;
   if (n < 4 || n > 6) fail(s.id, `carousel_slides_bn has ${n} slides (expected 4-6, plus an auto sources slide)`);
   const { review_notes, ...publicFields } = s; // notes are internal, not published
+  for (const m of JSON.stringify(publicFields).match(/\{\{[^}]*\}\}/g) || [])
+    if (!/^\{\{days_(bn|en)\}\}$/.test(m)) fail(s.id, `unknown placeholder ${m} (allowed: {{days_bn}}, {{days_en}})`);
   if (/আব্রাম|AbRam|Abram/.test(JSON.stringify(publicFields))) fail(s.id, 'mentions a minor (AbRam); remove it');
   if (bad === before) console.log(`✓ ${s.id} ${s.slug} (${s.status})`);
 }

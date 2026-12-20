@@ -3,7 +3,7 @@ import { Composition } from 'remotion';
 import { getAudioDurationInSeconds } from '@remotion/media-utils';
 import { staticFile } from 'remotion';
 import { StoryVideo, Props } from './Story';
-import { FPS, INTRO_S, OUTRO_S, sceneDurations, splitScenes } from './scenes';
+import { FPS, INTRO_S, OUTRO_S, sceneSeconds, splitScenes } from './scenes';
 import sample from '../../stories/s01-papa-journal.json';
 
 const defaults: Props = { story: sample as unknown as Props['story'] };
@@ -11,7 +11,7 @@ const defaults: Props = { story: sample as unknown as Props['story'] };
 async function meta({ props }: { props: Props }) {
   let narrationSec = props.narrationSec;
   if (props.audioSrc && !narrationSec) narrationSec = await getAudioDurationInSeconds(staticFile(props.audioSrc));
-  const narr = narrationSec ?? sceneDurations(splitScenes(props.story.script_bn)).reduce((a, b) => a + b, 0);
+  const narr = narrationSec ?? sceneSeconds(splitScenes(props.story.script_bn), undefined, props.story.script_bn, props.timing).reduce((a, b) => a + b, 0);
   return { durationInFrames: Math.round((INTRO_S + narr + OUTRO_S) * FPS), props: { ...props, narrationSec } };
 }
 

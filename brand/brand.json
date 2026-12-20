@@ -19,5 +19,14 @@
     "No official logos or official-style branding.",
     "No real photos or film clips in automated output.",
     "Every claim needs a source; every script needs human approval."
-  ]
+  ],
+  "release": {
+    "date": "2026-12-24",
+    "title_bn": "কিং",
+    "title_en": "KING",
+    "note": "Drives countdown placeholders and the video outro. Dates are Bangladesh time.",
+    "trailer_youtube_id": "ICA0FzFn1eE",
+    "trailer_note": "Official Hindi trailer on the verified Red Chillies Entertainment channel (youtube.com/@RedChilliesEntertainment). Embed only; never download or re-upload."
+  },
+  "contact_email": ""
 }

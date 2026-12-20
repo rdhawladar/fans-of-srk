@@ -56,7 +56,7 @@ function fit(text, { max, min, perLine }) {
   return Math.max(min, Math.min(max, Math.round(max - (lines - 2) * 6)));
 }
 
-const seriesLabel = { 'baba-meye': 'বাবা-মেয়ের গল্প', family: 'পরিবারের গল্প' };
+const seriesLabel = { 'baba-meye': 'বাবা-মেয়ের গল্প', family: 'পরিবারের গল্প', career: 'ক্যারিয়ারের গল্প', king: '"কিং"' };
 
 export function photocard(story) {
   const size = fit(story.hook_line_bn, { max: 78, min: 54, perLine: 17 });

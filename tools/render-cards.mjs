@@ -3,12 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
-import { ROOT, loadStories } from './lib.mjs';
+import { ROOT, loadResolvedStories } from './lib.mjs';
 import { photocard, carouselSlides, SIZE } from './cards-template.mjs';
 
 const only = process.argv.slice(2);
 const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
-const stories = loadStories().filter((s) => !only.length || only.includes(s.id));
+const stories = loadResolvedStories().filter((s) => !only.length || only.includes(s.id));
 
 const browser = await puppeteer.launch({
   executablePath: chrome,
