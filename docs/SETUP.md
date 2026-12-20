@@ -11,8 +11,8 @@ Never paste API keys or tokens into chat. Everything secret goes in
 - [ ] Google Cloud project with YouTube Data API v3, then submit the audit form (see `youtube-audit-draft.md`). Until it is approved, API uploads from a new project stay private, so schedule through Buffer/Metricool.
 
 ## 2. Repo settings (you)
-- [ ] **Activate the workflows.** They are in `ci-workflows/` because the token used for the first push could not write `.github/workflows` (GitHub requires the `workflow` scope for that). Move the three files to `.github/workflows/`: on github.com open each file, click the pencil, change the path at the top from `ci-workflows/x.yml` to `.github/workflows/x.yml`, commit. Or `git mv ci-workflows .github/workflows` on your computer and push.
-- [ ] Settings → Actions → General → Workflow permissions: **Read and write**, and tick **Allow GitHub Actions to create and approve pull requests** (nightly drafts need this).
+- [x] Workflows are active in `.github/workflows/`.
+- [x] Settings → Actions → General → **Allow GitHub Actions to create and approve pull requests** is on (nightly drafts need it). Workflows ask for the write permissions they need themselves, so the default can stay read-only.
 - [ ] Revoke the fine-grained token that was pasted in chat earlier (GitHub → Settings → Developer settings).
 
 ## 3. Secrets and variables

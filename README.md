@@ -34,7 +34,7 @@ ALLOW_UNAPPROVED=1 node video/render.mjs s01 reel --frames=0-90 --scale=0.5   # 
 3. **Publish** runs: site deploy, photocard/carousel, narration, reel and YouTube video, posting pack (all as downloadable artifacts).
 4. Post with Buffer/Metricool (or Meta Business Suite) at the suggested times.
 
-Workflows live in `ci-workflows/` until moved to `.github/workflows/` (see setup, step 2).
+Workflows: `.github/workflows/` (validate, publish, nightly-research).
 
 Setup checklist: [docs/SETUP.md](docs/SETUP.md). YouTube API audit draft: [docs/youtube-audit-draft.md](docs/youtube-audit-draft.md).
 
