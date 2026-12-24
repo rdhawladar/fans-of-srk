@@ -13,6 +13,8 @@ jobs:
       - run: npm ci
       - name: Story rules (sources, disclaimer, no minors, 4-6 slides)
         run: node tools/validate-stories.mjs
+      - name: Narration is paid for only once
+        run: npm test
       - name: Site builds (live mode, approved stories only)
         run: npm ci --prefix site && npm --prefix site run build
       - name: Video templates type-check

@@ -62,6 +62,8 @@ jobs:
 
   media:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # save narration in the "narration" release
     needs: plan
     if: needs.plan.outputs.count != '0' && github.event_name != 'schedule'
     strategy:
@@ -79,9 +81,12 @@ jobs:
         run: node tools/render-cards.mjs ${{ matrix.id }}
       - name: Posting pack (captions, hashtags, time slots, sources)
         run: node tools/export-captions.mjs ${{ matrix.id }}
+      # Pays only for a new script, voice or model. Otherwise it reuses the audio saved in the "narration" release.
       - name: Narration (ElevenLabs)
         if: env.HAS_EL == 'true'
         env:
+          NARRATION_STORE: release
+          GH_TOKEN: ${{ github.token }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
         run: node tools/tts.mjs ${{ matrix.id }}
@@ -95,6 +100,7 @@ jobs:
         if: env.HAS_EL != 'true'
         run: echo "Set secret ELEVENLABS_API_KEY and variable ELEVENLABS_VOICE_ID to render voiced videos."
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }} # keep paid audio even if a later step fails
         with:
           name: media-${{ matrix.id }}
           path: |

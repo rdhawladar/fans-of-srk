@@ -6,6 +6,7 @@
   "description": "Fans of SRK: story JSON to photocards, carousels, reels, YouTube videos and a website. Fan page, not affiliated with Shah Rukh Khan.",
   "scripts": {
     "validate": "node tools/validate-stories.mjs",
+    "test": "node --test tools/tts.test.mjs",
     "cards": "node tools/render-cards.mjs",
     "site:build": "npm --prefix site run build"
   },

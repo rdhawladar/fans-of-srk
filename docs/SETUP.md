@@ -37,6 +37,8 @@ Optional: `ELEVENLABS_MODEL` (default `eleven_v3`; `eleven_v4` also speaks Bangl
 
 ElevenLabs key permissions: **Text to Speech** is required; **Models: read** is optional (without it the model check is skipped). Use a paid plan's key for anything you publish: free-plan audio is not licensed for commercial use.
 
+Narration is saved in the repo's `narration` release and reused, so a story is voiced again only when its script, the voice or the model changes. Don't delete that release: every approved story would be paid for again.
+
 Contact for the privacy page: set `contact_email` in `brand/brand.json` (empty = "message our Facebook page"). The YouTube audit needs a working contact.
 Every step that needs a secret is skipped with a message when the secret is missing.
 
