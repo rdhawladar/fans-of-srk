@@ -47,4 +47,4 @@ Workflows: `.github/workflows/` (validate, publish, nightly-research).
 Setup checklist: [docs/SETUP.md](docs/SETUP.md). YouTube API audit draft: [docs/youtube-audit-draft.md](docs/youtube-audit-draft.md).
 
 ## Credits
-Font: Noto Sans Bengali (SIL OFL 1.1), bundled from `@fontsource/noto-sans-bengali`. The crown mark is a generic original drawing, not an official logo.
+Fonts: Noto Sans Bengali and Noto Serif Bengali (SIL OFL 1.1), bundled from `@fontsource/noto-sans-bengali` and `@fontsource/noto-serif-bengali`. The crown mark is a generic original drawing, not an official logo.

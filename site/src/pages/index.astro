@@ -1,34 +1,209 @@
 ---
 import Base from '../layouts/Base.astro';
-import { stories, seriesLabel, releaseLine, trailerId } from '../stories';
+import { stories, newestFirst, labelOf, releaseLine, releasePhase, trailerId, bn, pad2, readingMinutes, beats } from '../stories';
 const base = import.meta.env.BASE_URL;
+const [featured, ...rest] = newestFirst;
+const words = (t: string) => t.split(/\s+/);
+const H_BN = ['শাহরুখ খানের', 'জানা-অজানা গল্প,', 'সোর্সসহ।'];
+const H_EN = ['Shah Rukh Khan stories,', 'told with sources.'];
+let wi = 0;
+const ticker = stories.map((s) => s.hook_line_bn);
+const tickerEn = stories.map((s) => s.subtitle_en.split('. ')[0] + '.');
 ---
-<Base>
-  <h1><span data-l="bn">শাহরুখ খানের গল্প, সোর্সসহ</span><span data-l="en">Shah Rukh Khan stories, with sources</span></h1>
-  <p class="lead">
-    <span data-l="bn">প্রকাশ্য সূত্র থেকে সত্যি গল্প। প্রতিটা গল্পের নিচে সোর্স দেওয়া আছে। {releaseLine?.bn}</span>
-    <span data-l="en">True stories from public sources, each one cited. {releaseLine?.en}</span>
-  </p>
-  {trailerId && releaseLine ? (
-    <section class="trailer">
-      <h2><span data-l="bn">অফিশিয়াল ট্রেলার</span><span data-l="en">Official trailer</span></h2>
-      <div class="video">
-        <iframe src={`https://www.youtube-nocookie.com/embed/${trailerId}`} title="KING | Official Hindi Trailer (Red Chillies Entertainment)" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<Base page="home">
+  <section class="hero wrap" data-hero>
+    <div class="hero-in">
+      <p class="eyebrow rv"><span data-l="bn">ফ্যানস অফ এসআরকে · সত্যি গল্প</span><span data-l="en">Fans of SRK · true stories</span></p>
+      <h1 class="display kin">
+        <span data-l="bn">{H_BN.map((line) => (<span class="ln">{words(line).map((w) => (<span class="w" style={`--i:${wi++}`}><span>{w}</span></span>))}</span>))}</span>
+        <span data-l="en">{(wi = 0, H_EN).map((line) => (<span class="ln">{words(line).map((w) => (<span class="w" style={`--i:${wi++}`}><span>{w}</span></span>))}</span>))}</span>
+      </h1>
+      <p class="lead rv" style="--d:420ms">
+        <span data-l="bn">প্রকাশ্য সূত্র থেকে বাছাই করা গল্প, ছোট করে বলা, প্রতিটার নিচে সোর্স। কোনো গুজব নেই, কোনো বানানো উক্তি নেই।</span>
+        <span data-l="en">Short, sourced stories picked from public records. No rumours, no invented quotes, every claim linked.</span>
+      </p>
+      <div class="cta rv" style="--d:540ms">
+        <a class="btn solid" href="#stories"><span data-l="bn">গল্প পড়ুন</span><span data-l="en">Read the stories</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+        {trailerId && releaseLine ? <a class="btn" href="#trailer"><span data-l="bn">ট্রেলার দেখুন</span><span data-l="en">Watch the trailer</span></a> : null}
       </div>
-      <p class="credit"><span data-l="bn">ভিডিও: রেড চিলিজ এন্টারটেইনমেন্টের অফিশিয়াল YouTube চ্যানেল থেকে এমবেড করা।</span><span data-l="en">Embedded from the official Red Chillies Entertainment YouTube channel.</span></p>
+      {releaseLine ? (
+        <p class="release rv" style="--d:660ms"><i class={releasePhase === 'now' ? 'live' : ''}></i><span data-l="bn">{releaseLine.bn}</span><span data-l="en">{releaseLine.en}</span></p>
+      ) : null}
+    </div>
+    <ul class="stats rv" style="--d:760ms" aria-label="About this site">
+      <li><b><span data-l="bn">{bn(stories.length)}</span><span data-l="en">{stories.length}</span></b><span data-l="bn">টি গল্প</span><span data-l="en">stories</span></li>
+      <li><b><span data-l="bn">{bn(stories.reduce((n, s) => n + s.sources.length, 0))}</span><span data-l="en">{stories.reduce((n, s) => n + s.sources.length, 0)}</span></b><span data-l="bn">টি সোর্স লিংক</span><span data-l="en">source links</span></li>
+      <li><b><span data-l="bn">০</span><span data-l="en">0</span></b><span data-l="bn">বানানো উক্তি</span><span data-l="en">invented quotes</span></li>
+    </ul>
+    <a class="scroll-hint" href="#stories" aria-hidden="true" tabindex="-1"><span></span></a>
+    <svg class="orn" viewBox="0 0 64 56" aria-hidden="true"><defs><linearGradient id="og" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f1d98a"/><stop offset="1" stop-color="#d4af37" stop-opacity=".3"/></linearGradient></defs><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z" fill="none" stroke="url(#og)" stroke-width=".8" stroke-linejoin="round"/><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z" fill="url(#og)" opacity=".08"/><rect x="6" y="43" width="52" height="4" rx="1.5" fill="none" stroke="url(#og)" stroke-width=".8"/><circle cx="32" cy="6" r="1.6" fill="#f1d98a"/><circle cx="2" cy="12" r="1.2" fill="#f1d98a"/><circle cx="62" cy="12" r="1.2" fill="#f1d98a"/></svg>
+  </section>
+
+  {ticker.length ? (
+    <div class="ticker" aria-hidden="true">
+      <div class="track">
+        {[0, 1].map(() => (<div class="set">{ticker.map((t, i) => (<span><span data-l="bn">{t}</span><span data-l="en">{tickerEn[i]}</span><em>✦</em></span>))}</div>))}
+      </div>
+    </div>
+  ) : null}
+
+  <section class="stories wrap" id="stories">
+    <div class="sec-head rv">
+      <p class="eyebrow"><span data-l="bn">গল্পগুলো</span><span data-l="en">The stories</span></p>
+      <h2 class="display"><span data-l="bn">নতুন থেকে পুরোনো</span><span data-l="en">Newest first</span></h2>
+    </div>
+    {stories.length === 0 ? (
+      <div class="notice"><span data-l="bn">নতুন গল্প শিগগিরই আসছে।</span><span data-l="en">New stories coming soon.</span></div>
+    ) : (
+      <div class="grid">
+        {featured ? (
+          <a class="card feat rv" href={`${base}stories/${featured.slug}/`} data-astro-prefetch>
+            <div class="card-top">
+              <span class="tag"><span data-l="bn">{labelOf(featured).bn}</span><span data-l="en">{labelOf(featured).en}</span></span>
+              <span class="num"><span data-l="bn">{bn(pad2(stories.length))}</span><span data-l="en">{pad2(stories.length)}</span></span>
+            </div>
+            <h3 class="display" transition:name={`t-${featured.slug}`}><span data-l="bn">{featured.title_bn}</span><span data-l="en">{featured.title_en}</span></h3>
+            <p class="hook"><span data-l="bn">{featured.hook_line_bn}</span><span data-l="en">{featured.subtitle_en.split('. ')[0]}.</span></p>
+            <ul class="beats-mini" aria-hidden="true" data-l="bn">{beats(featured).slice(0, 3).map((b, i) => (<li><i>{bn(i + 1)}</i>{b}</li>))}</ul>
+            <div class="meta">
+              <span><span data-l="bn">{bn(readingMinutes(featured).bn)} মিনিট পড়া</span><span data-l="en">{readingMinutes(featured).en} min read</span></span>
+              <span>·</span>
+              <span><span data-l="bn">{bn(featured.sources.length)}টি সোর্স</span><span data-l="en">{featured.sources.length} {featured.sources.length === 1 ? 'source' : 'sources'}</span></span>
+              <span class="go"><span data-l="bn">পড়ুন</span><span data-l="en">Read</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+            </div>
+          </a>
+        ) : null}
+        {rest.map((s, i) => (
+          <a class="card rv" href={`${base}stories/${s.slug}/`} data-astro-prefetch style={`--d:${(i % 2) * 90}ms`}>
+            <div class="card-top">
+              <span class="tag ghost"><span data-l="bn">{labelOf(s).bn}</span><span data-l="en">{labelOf(s).en}</span></span>
+              <span class="num"><span data-l="bn">{bn(pad2(stories.length - 1 - i))}</span><span data-l="en">{pad2(stories.length - 1 - i)}</span></span>
+            </div>
+            <h3 class="display" transition:name={`t-${s.slug}`}><span data-l="bn">{s.title_bn}</span><span data-l="en">{s.title_en}</span></h3>
+            <p class="hook"><span data-l="bn">{s.hook_line_bn}</span><span data-l="en">{s.subtitle_en.split('. ')[0]}.</span></p>
+            <div class="meta">
+              <span><span data-l="bn">{bn(readingMinutes(s).bn)} মিনিট</span><span data-l="en">{readingMinutes(s).en} min</span></span>
+              <span>·</span>
+              <span><span data-l="bn">{bn(s.sources.length)}টি সোর্স</span><span data-l="en">{s.sources.length} {s.sources.length === 1 ? 'source' : 'sources'}</span></span>
+              <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  {trailerId && releaseLine ? (
+    <section class="trailer wrap" id="trailer">
+      <div class="sec-head rv">
+        <p class="eyebrow"><span data-l="bn">অফিশিয়াল ট্রেলার</span><span data-l="en">Official trailer</span></p>
+        <h2 class="display"><span data-l="bn">“কিং”, বড় পর্দায়</span><span data-l="en">KING, on the big screen</span></h2>
+      </div>
+      <div class="screen rv" style="--d:120ms">
+        <button class="facade" type="button" data-id={trailerId} data-title="KING | Official Hindi Trailer (Red Chillies Entertainment)" aria-label="Play trailer">
+          <span class="curtain" aria-hidden="true"><b>KING</b><small><span data-l="bn">অফিশিয়াল হিন্দি ট্রেলার · YouTube</span><span data-l="en">Official Hindi trailer · YouTube</span></small></span>
+          <span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="play-label"><span data-l="bn">ট্রেলার চালান</span><span data-l="en">Play trailer</span></span>
+        </button>
+      </div>
+      <p class="credit rv"><span data-l="bn">ভিডিও: রেড চিলিজ এন্টারটেইনমেন্টের অফিশিয়াল YouTube চ্যানেল থেকে এমবেড করা। চালালে YouTube নিজের নীতিমতো কুকি বসাতে পারে।</span><span data-l="en">Embedded from the official Red Chillies Entertainment YouTube channel. Playing it lets YouTube set cookies under its own policy.</span></p>
     </section>
   ) : null}
-  {stories.length === 0 ? (
-    <div class="notice"><span data-l="bn">নতুন গল্প শিগগিরই আসছে।</span><span data-l="en">New stories coming soon.</span></div>
-  ) : (
-    <div class="cards">
-      {stories.map((s) => (
-        <a class="card" href={`${base}stories/${s.slug}/`}>
-          <span class="tag"><span data-l="bn">{(seriesLabel[s.series] ?? seriesLabel.family).bn}</span><span data-l="en">{(seriesLabel[s.series] ?? seriesLabel.family).en}</span></span>
-          <h3><span data-l="bn">{s.title_bn}</span><span data-l="en">{s.title_en}</span></h3>
-          <p><span data-l="bn">{s.hook_line_bn}</span><span data-l="en">{s.subtitle_en.split('. ')[0]}.</span></p>
-        </a>
-      ))}
+
+  <section class="rules wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow"><span data-l="bn">আমাদের নিয়ম</span><span data-l="en">How we work</span></p>
+      <h2 class="display"><span data-l="bn">ভালোবাসা, কিন্তু সত্যিটা আগে</span><span data-l="en">Love, but the truth first</span></h2>
     </div>
-  )}
+    <div class="tiles">
+      <div class="tile rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg><h3><span data-l="bn">শুধু প্রকাশ্য সূত্র</span><span data-l="en">Public sources only</span></h3><p><span data-l="bn">সাক্ষাৎকার, সংবাদ, পুরস্কারের নথি। প্রতিটা গল্পের নিচে লিংক।</span><span data-l="en">Interviews, news reports, award records. Every story links them.</span></p></div>
+      <div class="tile rv" style="--d:100ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><h3><span data-l="bn">মানুষ পড়ে, তবে প্রকাশ</span><span data-l="en">A person approves each one</span></h3><p><span data-l="bn">খসড়া যেভাবেই হোক, একজন মানুষ সোর্স মিলিয়ে অনুমোদন না দিলে কিছুই প্রকাশ হয় না।</span><span data-l="en">Nothing goes live until a person has checked the sources and approved it.</span></p></div>
+      <div class="tile rv" style="--d:200ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><h3><span data-l="bn">সীমারেখা</span><span data-l="en">Clear lines</span></h3><p><span data-l="bn">কারও মুখ বা কণ্ঠ AI দিয়ে নকল নয়। নাবালকদের নিয়ে গল্প নয়। অফিশিয়াল লোগো নয়।</span><span data-l="en">No AI imitation of anyone's face or voice. No stories about minors. No official branding.</span></p></div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  /* hero */
+  .hero{position:relative;min-height:calc(100svh - var(--hdr));display:grid;align-content:center;gap:40px;padding-top:40px;padding-bottom:60px}
+  .hero-in{display:grid;gap:22px;max-width:52rem}
+  .kin .ln{display:block}
+  .kin .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .08em 0 0;margin-right:.18em}
+  .kin .w>span{display:inline-block;transform:translateY(110%);animation:rise .9s var(--ease) forwards;animation-delay:calc(120ms + var(--i)*80ms)}
+  @keyframes rise{to{transform:none}}
+  .kin .ln:nth-child(2) .w>span,.kin .ln:nth-child(3) .w>span{background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .release{display:inline-flex;align-items:center;gap:10px;color:var(--gold2);font-weight:700;font-size:15px}
+  .release i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(212,175,55,.6)}
+  .release i.live{animation:pulse 2s ease-out infinite}
+  @keyframes pulse{to{box-shadow:0 0 0 12px rgba(212,175,55,0)}}
+  .stats{list-style:none;display:flex;gap:clamp(18px,4vw,48px);flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:14px}
+  .stats b{display:block;font-family:var(--serif);font-size:2rem;color:var(--text);line-height:1.2}
+  .scroll-hint{position:absolute;right:var(--gutter);bottom:28px;width:26px;height:42px;border:1.5px solid var(--line2);border-radius:14px;display:grid;justify-content:center;padding-top:6px}
+  .scroll-hint span{width:3px;height:8px;border-radius:2px;background:var(--gold);animation:wheel 1.8s ease-in-out infinite}
+  @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{opacity:0}}
+  .orn{position:absolute;right:calc(var(--gutter) - 2vw);top:50%;width:min(34vw,460px);transform:translateY(-58%) rotate(-6deg);opacity:.9;pointer-events:none;filter:drop-shadow(0 0 40px rgba(212,175,55,.18));animation:float 9s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-62%) rotate(-3deg)}}
+  @media (max-width:980px){.orn{display:none}}
+  @media (max-width:640px){.scroll-hint{display:none}.hero{min-height:auto;padding-top:30px}}
+
+  /* ticker */
+  .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;background:rgba(23,19,10,.35);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .track{display:flex;width:max-content;animation:marquee 60s linear infinite}
+  .ticker:hover .track{animation-play-state:paused}
+  .set{display:flex;gap:0;padding-right:0}
+  .set>span{white-space:nowrap;color:var(--muted);font-size:15px;padding-right:22px}
+  .set em{color:var(--gold);font-style:normal;margin-left:22px}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* section heads */
+  .sec-head{display:grid;gap:10px;margin-bottom:30px}
+  .stories,.trailer,.rules{padding-top:72px}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{--cx:50%;--cy:50%;position:relative;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:18px;padding:26px 26px 22px;text-decoration:none;color:var(--text);background:var(--card);overflow:hidden;isolation:isolate;transition:transform .5s var(--ease),border-color .4s,box-shadow .5s}
+  .card::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--cx) var(--cy),rgba(212,175,55,.14),transparent 55%);opacity:0;transition:opacity .4s}
+  .card::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(300px circle at var(--cx) var(--cy),var(--gold),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .4s;pointer-events:none}
+  .card:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+  .card:hover::before,.card:hover::after{opacity:1}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .num{font-family:var(--serif);color:var(--gold);opacity:.55;font-size:1.1rem;letter-spacing:.05em}
+  .card h3{font-size:clamp(1.25rem,1.6vw + .6rem,1.7rem);line-height:1.4}
+  .card .hook{color:var(--muted);font-size:.95em;line-height:1.7}
+  .card .meta{margin-top:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;padding-top:10px}
+  .card .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--gold2);font-weight:800;font-size:14px}
+  .card .go svg{width:18px;height:18px;transition:transform .4s var(--ease)}
+  .card:hover .go svg{transform:translateX(5px)}
+  .card.feat{grid-column:1/-1;padding:clamp(26px,4vw,44px);background:linear-gradient(135deg,rgba(212,175,55,.1),rgba(23,19,10,.5) 55%,rgba(10,10,10,.6));border-color:var(--line2)}
+  .card.feat h3{font-size:clamp(1.7rem,3.4vw,2.8rem);max-width:22ch}
+  .card.feat .hook{font-size:1.05em;max-width:52ch}
+  .beats-mini{list-style:none;display:grid;gap:8px;margin:6px 0 4px;max-width:60ch}
+  .beats-mini li{display:flex;gap:12px;color:var(--text);font-size:.95em;line-height:1.6;opacity:.85}
+  .beats-mini i{font-style:normal;font-family:var(--serif);color:var(--gold);flex:none;width:1.2em}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}.card{padding:22px 20px 18px}}
+
+  /* trailer */
+  .screen{border:1px solid var(--line2);border-radius:18px;padding:8px;background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(10,10,10,.6));box-shadow:0 40px 80px -40px rgba(212,175,55,.25)}
+  .facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;padding:0}
+  .curtain{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;background:radial-gradient(60% 80% at 50% 110%,rgba(212,175,55,.22),transparent 60%),linear-gradient(180deg,#141008,#050504 70%);transition:transform .8s var(--ease)}
+  .curtain::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(212,175,55,.04) 46px 48px);mask-image:linear-gradient(180deg,transparent,#000 40%,#000 60%,transparent)}
+  .curtain b{font-family:var(--serif);font-size:clamp(3rem,9vw,8rem);line-height:1;letter-spacing:.14em;padding-left:.14em;color:transparent;-webkit-text-stroke:1.5px var(--gold);opacity:.55;transform:translateY(-54px)}
+  .curtain small{color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;transform:translateY(96px)}
+  .facade:hover .curtain{transform:scale(1.02)}
+  .facade .play{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--gold);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(212,175,55,.5);animation:pulse 2.4s ease-out infinite;transition:transform .4s var(--ease)}
+  .facade .play svg{width:34px;height:34px;margin-left:4px}
+  .facade:hover .play{transform:scale(1.08)}
+  .facade .play-label{position:absolute;left:50%;top:calc(50% + 56px);transform:translateX(-50%);color:var(--text);font-weight:800;font-size:14px;letter-spacing:.06em}
+  .facade.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .credit{color:var(--muted);font-size:14px;margin-top:12px;max-width:70ch}
+
+  /* rules */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tile{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);display:grid;gap:8px;align-content:start}
+  .tile svg{width:30px;height:30px;color:var(--gold);margin-bottom:6px}
+  .tile h3{font-size:1.1rem;font-weight:800;line-height:1.4}
+  .tile p{color:var(--muted);font-size:.93em;line-height:1.7}
+  @media (max-width:760px){.tiles{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.kin .w>span{transform:none;animation:none}.track{animation:none}.scroll-hint span,.release i,.facade .play,.orn{animation:none}}
+</style>

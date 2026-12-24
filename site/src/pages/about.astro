@@ -1,17 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="পরিচিতি / About">
-  <h1><span data-l="bn">পরিচিতি</span><span data-l="en">About</span></h1>
-  <div class="notice"><strong>Fans of SRK</strong> – Fan page, not affiliated with Shah Rukh Khan.</div>
-  <div data-l="bn">
-    <p>ফ্যানস অফ এসআরকে অনুরাগীদের তৈরি একটি পেজ। শাহরুখ খান, তাঁর পরিবার বা তাঁর প্রযোজনা সংস্থার সাথে এর কোনো সম্পর্ক নেই।</p>
-    <h2>আমাদের নিয়ম</h2>
-    <p>শুধু সত্যি আর প্রকাশ্য গল্প, সোর্সসহ। কোনো বানানো উক্তি বা ঘটনা নেই। প্রতিটা লেখা প্রকাশের আগে একজন মানুষ পড়ে অনুমোদন করেন। আমরা AI দিয়ে কারও মুখ বা কণ্ঠ নকল করি না। নাবালকদের নিয়ে আলাদা গল্প করি না।</p>
-  </div>
-  <div data-l="en">
-    <p>Fans of SRK is a fan-made page. It has no affiliation with Shah Rukh Khan, his family or his production company.</p>
-    <h2>Our rules</h2>
-    <p>Only true, public stories, each with sources. No invented quotes or events. Every piece is read and approved by a person before it is published. We never imitate anyone's face or voice with AI, and we don't make stories about minors.</p>
-  </div>
+<Base title="পরিচিতি / About" page="page">
+  <section class="wrap narrow page-hero" data-hero>
+    <p class="eyebrow rv"><span data-l="bn">পরিচিতি</span><span data-l="en">About</span></p>
+    <h1 class="display"><span data-l="bn">ভক্তদের বানানো, সোর্স মেনে</span><span data-l="en">Made by fans, held to sources</span></h1>
+    <div class="notice rv"><strong>Fans of SRK</strong> · <span data-l="bn">অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই।</span><span data-l="en">Fan page, not affiliated with Shah Rukh Khan.</span></div>
+  </section>
+  <section class="wrap narrow prose">
+    <div data-l="bn">
+      <p class="rv">ফ্যানস অফ এসআরকে অনুরাগীদের তৈরি একটি পেজ। শাহরুখ খান, তাঁর পরিবার বা তাঁর প্রযোজনা সংস্থার সাথে এর কোনো সম্পর্ক নেই।</p>
+      <h2 class="rv">আমাদের নিয়ম</h2>
+      <p class="rv">শুধু সত্যি আর প্রকাশ্য গল্প, সোর্সসহ। কোনো বানানো উক্তি বা ঘটনা নেই। প্রতিটা লেখা প্রকাশের আগে একজন মানুষ পড়ে অনুমোদন করেন। আমরা AI দিয়ে কারও মুখ বা কণ্ঠ নকল করি না। নাবালকদের নিয়ে আলাদা গল্প করি না।</p>
+      <h2 class="rv">কীভাবে পড়বেন</h2>
+      <p class="rv">প্রতিটা গল্পের শুরুতে “এক নজরে” অংশে মূল কথাগুলো কয়েকটা কার্ডে। তারপর পুরো লেখা, আর শেষে সোর্স। উপরের ডান কোণে বাংলা আর English বদলানো যায়।</p>
+    </div>
+    <div data-l="en">
+      <p class="rv">Fans of SRK is a fan-made page. It has no affiliation with Shah Rukh Khan, his family or his production company.</p>
+      <h2 class="rv">Our rules</h2>
+      <p class="rv">Only true, public stories, each with sources. No invented quotes or events. Every piece is read and approved by a person before it is published. We never imitate anyone's face or voice with AI, and we don't make stories about minors.</p>
+      <h2 class="rv">How to read</h2>
+      <p class="rv">Each story opens with an “at a glance” run of cards holding the key beats, then the full text, then the sources. Switch between Bangla and English at the top right.</p>
+    </div>
+  </section>
 </Base>
+<style>
+  .page-hero{padding-top:48px;display:grid;gap:14px}
+  .prose{padding-top:10px}
+</style>

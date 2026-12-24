@@ -1,5 +1,5 @@
 // Minimal offline support: network first, fall back to cache for pages and static files.
-const CACHE = 'fans-of-srk-v1';
+const CACHE = 'fans-of-srk-v2';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

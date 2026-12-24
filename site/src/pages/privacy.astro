@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import brand from '../../../brand/brand.json';
 const email: string = brand.contact_email;
-const UPDATED = { bn: '২০ ডিসেম্বর, ২০২৬', en: '20 December 2026' };
+const UPDATED = { bn: '২৪ ডিসেম্বর, ২০২৬', en: '24 December 2026' };
 ---
-<Base title="গোপনীয়তা নীতি / Privacy policy" description="Fans of SRK privacy policy: what this fan site and its YouTube uploads do and don't collect.">
+<Base title="গোপনীয়তা নীতি / Privacy policy" description="Fans of SRK privacy policy: what this fan site and its YouTube uploads do and don't collect." page="page">
+  <section class="wrap narrow page-hero" data-hero>
   <h1><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy policy</span></h1>
   <p class="lead"><span data-l="bn">সর্বশেষ হালনাগাদ: {UPDATED.bn}</span><span data-l="en">Last updated: {UPDATED.en}</span></p>
   <div class="notice"><strong>Fans of SRK</strong> – Fan page, not affiliated with Shah Rukh Khan.</div>
+  </section>
+  <section class="wrap narrow prose">
 
   <div data-l="bn">
     <h2>আমরা কী সংগ্রহ করি</h2>
@@ -44,4 +47,10 @@ const UPDATED = { bn: '২০ ডিসেম্বর, ২০২৬', en: '20 D
     <h2>Contact</h2>
     <p>{email ? <a href={`mailto:${email}`}>{email}</a> : 'Send a message to our Facebook page.'}</p>
   </div>
+  </section>
 </Base>
+<style>
+  .page-hero{padding-top:48px;display:grid;gap:14px}
+  .page-hero .lead{font-size:1rem}
+  .prose{padding-top:10px}
+</style>

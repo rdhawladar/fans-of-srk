@@ -1,22 +1,195 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { stories } from '../../stories';
+import { stories, labelOf, bn, pad2, readingMinutes, paragraphs, beats, domainOf, neighbours } from '../../stories';
 export function getStaticPaths() {
   return stories.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 }
 const { s } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const label = labelOf(s);
+const mins = readingMinutes(s);
+const parasBn = paragraphs(s.article_bn, 'bn');
+const parasEn = paragraphs(s.subtitle_en, 'en');
+const bts = beats(s);
+const { prev, next, index, total } = neighbours(s);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Article', headline: s.title_bn, alternativeHeadline: s.title_en,
+  description: s.hook_line_bn, inLanguage: 'bn', url: canonical, isAccessibleForFree: true,
+  author: { '@type': 'Organization', name: 'Fans of SRK' }, publisher: { '@type': 'Organization', name: 'Fans of SRK' },
+  citation: s.sources.map((x) => x.url),
+});
 ---
-<Base title={s.title_bn} description={s.hook_line_bn}>
-  <h1><span data-l="bn">{s.title_bn}</span><span data-l="en">{s.title_en}</span></h1>
-  <p data-l="bn">{s.article_bn}</p>
-  <p data-l="en">{s.subtitle_en}</p>
-  <h2><span data-l="bn">সূত্র</span><span data-l="en">Sources</span></h2>
-  <ol class="sources">
-    {s.sources.map((src) => (<li><a href={src.url} rel="noopener noreferrer" target="_blank">{src.title}</a></li>))}
-  </ol>
-  <p class="tags">{s.hashtags.join(' ')}</p>
-  <div class="notice">
-    <span data-l="bn">এটি অনুরাগীদের তৈরি লেখা। তথ্য প্রকাশ্য সূত্র থেকে নেওয়া। ভুল চোখে পড়লে জানান।</span>
-    <span data-l="en">Fan-made write-up based on public sources. If you spot a mistake, let us know.</span>
-  </div>
+<Base title={s.title_bn} description={s.hook_line_bn} page="story" headTitle={s.title_bn}>
+  <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
+
+  <article class="story">
+    <header class="s-hero wrap" data-hero>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={base}><span data-l="bn">গল্প</span><span data-l="en">Stories</span></a>
+        <span aria-hidden="true">/</span>
+        <span class="tag ghost"><span data-l="bn">{label.bn}</span><span data-l="en">{label.en}</span></span>
+        <span class="count"><span data-l="bn">{bn(pad2(index + 1))} <i>/</i> {bn(pad2(total))}</span><span data-l="en">{pad2(index + 1)} <i>/</i> {pad2(total)}</span></span>
+      </nav>
+      <h1 class="display" transition:name={`t-${s.slug}`}><span data-l="bn">{s.title_bn}</span><span data-l="en">{s.title_en}</span></h1>
+      <p class="deck rv"><span data-l="bn">{s.hook_line_bn}</span><span data-l="en">{s.subtitle_en.split('. ')[0]}.</span></p>
+      <div class="s-meta rv" style="--d:120ms">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-l="bn">{bn(mins.bn)} মিনিট পড়া</span><span data-l="en">{mins.en} min read</span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span data-l="bn">{bn(s.sources.length)}টি সোর্স</span><span data-l="en">{s.sources.length} {s.sources.length === 1 ? 'source' : 'sources'}</span></span>
+        {bts.length ? <a class="jump" href="#full" data-l="bn">সরাসরি পুরো গল্পে ↓</a> : null}
+      </div>
+    </header>
+
+    {bts.length ? (
+      <section class="beats" aria-label="এক নজরে" data-l="bn">
+        <div class="wrap beats-in">
+          <aside class="rail" aria-hidden="true">
+            <p class="eyebrow">এক নজরে</p>
+            <ol>{bts.map((_, i) => (<li style={`--i:${i}`} data-i={i}><i></i>{bn(pad2(i + 1))}</li>))}</ol>
+          </aside>
+          <div class="deck-stack">
+            {bts.map((b, i) => (
+              <div class="beat-slot" style={`--i:${i};--n:${bts.length}`} data-i={i}>
+                <div class="beat">
+                  <span class="b-num">{bn(pad2(i + 1))}<i>/{bn(pad2(bts.length))}</i></span>
+                  <p class="display">{b}</p>
+                  <span class="b-brand" aria-hidden="true"><svg viewBox="0 0 64 48" width="22" height="17" fill="currentColor"><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z"/><rect x="6" y="42" width="52" height="5" rx="2"/></svg></span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null}
+
+    <section class="full wrap narrow" id="full">
+      <p class="eyebrow rv"><span data-l="bn">পুরো গল্প</span><span data-l="en">The full story</span></p>
+      <div class="body" data-l="bn">
+        {parasBn.map((p, i) => (<p class={`rv ${i === 0 ? 'first' : ''}`} style={`--d:${Math.min(i, 3) * 80}ms`}>{p}</p>))}
+      </div>
+      <div class="body" data-l="en">
+        {parasEn.map((p, i) => (<p class={`rv ${i === 0 ? 'first' : ''}`} style={`--d:${Math.min(i, 3) * 80}ms`}>{p}</p>))}
+      </div>
+
+      <div class="rule" aria-hidden="true"><svg viewBox="0 0 64 48" width="26" height="20" fill="currentColor"><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z"/><rect x="6" y="42" width="52" height="5" rx="2"/></svg></div>
+
+      <section class="sources rv" aria-labelledby="src-h">
+        <h2 id="src-h" class="display"><span data-l="bn">সূত্র</span><span data-l="en">Sources</span></h2>
+        <p class="src-lead"><span data-l="bn">এই গল্পের প্রতিটা দাবি নিচের লেখাগুলো থেকে নেওয়া। নিজে মিলিয়ে দেখুন।</span><span data-l="en">Every claim above comes from the pieces below. Check them yourself.</span></p>
+        <ol>
+          {s.sources.map((src, i) => (
+            <li><a href={src.url} rel="noopener noreferrer" target="_blank"><span class="n"><span data-l="bn">{bn(pad2(i + 1))}</span><span data-l="en">{pad2(i + 1)}</span></span><span class="t"><b>{src.title}</b><small>{domainOf(src.url)}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="actions rv">
+        <button class="btn" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg><span data-l="bn">শেয়ার করুন</span><span data-l="en">Share</span></button>
+        <button class="btn" id="copyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="idle"><span data-l="bn">লিংক কপি</span><span data-l="en">Copy link</span></span><span class="ok"><span data-l="bn">কপি হয়েছে ✓</span><span data-l="en">Copied ✓</span></span></button>
+        {s.hashtags?.length ? <p class="tags">{s.hashtags.map((h) => (<span>{h}</span>))}</p> : null}
+      </div>
+
+      <div class="notice rv">
+        <span data-l="bn">এটি অনুরাগীদের তৈরি লেখা, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই। তথ্য প্রকাশ্য সূত্র থেকে নেওয়া। ভুল চোখে পড়লে জানান।</span>
+        <span data-l="en">Fan-made write-up, not affiliated with Shah Rukh Khan. Based on public sources. If you spot a mistake, let us know.</span>
+      </div>
+    </section>
+
+    <nav class="pager wrap" aria-label="More stories">
+      {prev ? (
+        <a class="pg prev rv" href={`${base}stories/${prev.slug}/`} data-astro-prefetch>
+          <small>← <span data-l="bn">আগের গল্প</span><span data-l="en">Previous story</span></small>
+          <strong class="display"><span data-l="bn">{prev.title_bn}</span><span data-l="en">{prev.title_en}</span></strong>
+        </a>
+      ) : <a class="pg prev rv" href={base}><small>← <span data-l="bn">সব গল্প</span><span data-l="en">All stories</span></small><strong class="display"><span data-l="bn">প্রথম গল্প থেকে শুরু</span><span data-l="en">Start from the first one</span></strong></a>}
+      {next ? (
+        <a class="pg next rv" href={`${base}stories/${next.slug}/`} data-astro-prefetch style="--d:100ms">
+          <small><span data-l="bn">পরের গল্প</span><span data-l="en">Next story</span> →</small>
+          <strong class="display"><span data-l="bn">{next.title_bn}</span><span data-l="en">{next.title_en}</span></strong>
+        </a>
+      ) : <a class="pg next rv" href={base} style="--d:100ms"><small><span data-l="bn">সব গল্প</span><span data-l="en">All stories</span> →</small><strong class="display"><span data-l="bn">এটাই সবচেয়ে নতুন। বাকিগুলো দেখুন</span><span data-l="en">That's the newest. See the rest</span></strong></a>}
+    </nav>
+  </article>
 </Base>
+
+<style>
+  .s-hero{padding-top:48px;padding-bottom:40px;display:grid;gap:18px;max-width:calc(56rem + 2*var(--gutter))}
+  .crumbs{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+  .crumbs a{color:var(--muted);text-decoration:none;font-weight:700}
+  .crumbs a:hover{color:var(--gold2)}
+  .crumbs .count{margin-left:auto;font-family:var(--serif);color:var(--gold);letter-spacing:.06em}
+  .crumbs .count i{font-style:normal;opacity:.5;margin:0 3px}
+  .s-hero h1{max-width:20ch}
+  .deck{font-size:clamp(1.15rem,1.4vw + .6rem,1.5rem);line-height:1.65;color:var(--gold2);font-weight:700;max-width:40ch;text-wrap:pretty}
+  .s-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14.5px;padding-top:8px;border-top:1px solid var(--line)}
+  .s-meta>span{display:inline-flex;align-items:center;gap:7px}
+  .s-meta svg{width:17px;height:17px;color:var(--gold)}
+  .jump{margin-left:auto;color:var(--gold2);text-decoration:none;font-weight:700}
+  .jump:hover{text-decoration:underline}
+
+  /* beats: stacked, pinned cards */
+  .beats{padding:20px 0 40px}
+  .beats-in{display:grid;grid-template-columns:150px 1fr;gap:30px;align-items:start}
+  .rail{position:sticky;top:calc(var(--hdr) + 28px)}
+  .rail ol{list-style:none;display:grid;gap:14px;margin-top:18px;font-family:var(--serif);color:var(--muted);font-size:15px}
+  .rail li{display:flex;align-items:center;gap:10px;transition:color .3s}
+  .rail li i{width:22px;height:1px;background:var(--line2);transition:width .4s var(--ease),background .3s}
+  .rail li.active{color:var(--gold2)}
+  .rail li.active i{width:40px;background:var(--gold)}
+  .rail li.done{color:var(--text)}
+  .deck-stack{display:grid}
+  .beat-slot{position:sticky;top:calc(var(--hdr) + 14px);height:min(62vh,560px);padding-top:calc(var(--i) * 10px);z-index:calc(1 + var(--i))}
+  .beat{position:relative;height:calc(100% - var(--n) * 10px);min-height:230px;display:grid;align-content:center;gap:16px;padding:clamp(24px,4vw,48px);border-radius:22px;border:1px solid var(--line2);background:
+      radial-gradient(900px 400px at 100% 0%,rgba(212,175,55,.16),transparent 60%),
+      linear-gradient(160deg,#1a160c,#0c0b08 70%);
+    box-shadow:0 -10px 50px -20px rgba(0,0,0,.9),0 40px 80px -40px rgba(0,0,0,.9);
+    transform-origin:50% 0;
+  }
+  .beat::before{content:'';position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+  .beat .display{font-size:clamp(1.45rem,2.6vw + .6rem,2.7rem);line-height:1.4;max-width:24ch;text-wrap:pretty}
+  .b-num{font-family:var(--serif);color:var(--gold);font-size:1rem;letter-spacing:.08em}
+  .b-num i{font-style:normal;opacity:.45}
+  .b-brand{position:absolute;right:24px;bottom:20px;color:var(--gold);opacity:.6}
+  @supports (animation-timeline: view()){
+    .beat{animation:beat-in linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    @keyframes beat-in{from{opacity:.2;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+  }
+  @media (max-width:900px){.beats-in{grid-template-columns:1fr}.rail{display:none}.beat-slot{height:min(58vh,460px)}}
+  @media (max-width:640px){.beat .display{font-size:clamp(1.3rem,5.4vw,1.8rem)}.beat{padding:24px 22px}}
+
+  /* full story */
+  .full{padding-top:40px}
+  .body{margin-top:18px;font-size:clamp(1.05rem,.5vw + .9rem,1.2rem);line-height:1.95}
+  .body p+p{margin-top:1.1em}
+  .body p.first::first-line{font-weight:700;color:var(--gold2)}
+  .body p.first{font-size:1.08em}
+  html[data-lang='en'] .body{line-height:1.8}
+
+  .sources h2{font-size:1.6rem;margin-bottom:6px}
+  .src-lead{color:var(--muted);font-size:.95em;margin-bottom:16px}
+  .sources ol{list-style:none;display:grid;gap:10px}
+  .sources a{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--text);background:var(--card);transition:border-color .3s,transform .4s var(--ease),background .3s}
+  .sources a:hover{border-color:var(--gold);transform:translateX(4px);background:rgba(212,175,55,.06)}
+  .sources .n{font-family:var(--serif);color:var(--gold);font-size:1rem}
+  .sources .t{display:grid;gap:2px;min-width:0}
+  .sources b{font-weight:700;font-size:.95em;line-height:1.5}
+  .sources small{color:var(--muted);font-size:13px;letter-spacing:.02em}
+  .sources svg{width:18px;height:18px;color:var(--gold2);transition:transform .4s var(--ease)}
+  .sources a:hover svg{transform:translate(2px,-2px)}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:36px}
+  .actions .btn{padding:10px 18px;font-size:14px;cursor:pointer}
+  #copyBtn .ok{display:none}
+  #copyBtn.done .ok{display:inline}
+  #copyBtn.done .idle{display:none}
+  .tags{width:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .tags span{color:var(--muted);font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:2px 11px}
+
+  .pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:60px}
+  .pg{display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--card);transition:border-color .3s,transform .5s var(--ease),background .3s}
+  .pg:hover{border-color:var(--gold);transform:translateY(-3px);background:rgba(212,175,55,.06)}
+  .pg small{color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .pg strong{font-size:clamp(1.1rem,1.4vw + .5rem,1.5rem);line-height:1.4}
+  .pg.next{text-align:right}
+  @media (max-width:640px){.pager{grid-template-columns:1fr}.pg.next{text-align:left}}
+</style>
