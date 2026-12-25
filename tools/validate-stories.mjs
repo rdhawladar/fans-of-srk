@@ -13,6 +13,7 @@ function checkArticle(s) {
   if (!CATEGORIES.includes(s.category)) fail(s.id, `unknown category ${s.category}`);
   if (!Number.isInteger(s.event_year)) fail(s.id, 'event_year must be a number');
   if (s.status !== 'pending_review' && !/^\d{4}-\d\d-\d\d$/.test(s.published_at || '')) fail(s.id, 'an approved article needs published_at (use npm run approve)');
+  for (const n of [...(s.people || []), ...(s.films || [])]) if (!s.names_bn?.[n]) fail(s.id, `names_bn has no Bangla for "${n}"`);
   if (s.script_bn) fail(s.id, 'an article must not have script_bn (it would trigger paid narration)');
   if (new Set((s.sources || []).map((x) => x.url)).size < 2) fail(s.id, 'needs at least two different sources');
   for (const k of ['body_bn', 'body_en']) {

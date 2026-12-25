@@ -19,6 +19,7 @@ Voice and style: [review/tone-guide.md](review/tone-guide.md). Topics: [review/s
   "body_en": [ { "p": "… [1]" } ],     // 150-300 words, written as natural English, not a line-by-line translation
   "people": ["Gauri Khan"],            // English names of others who matter to the story
   "films": ["Devdas"],                 // English titles that matter to the story
+  "names_bn": {"Gauri Khan": "গৌরী খান", "Devdas": "দেবদাস"}, // Bangla for every name in people and films
   "aliases": ["ম্যাঙ্গালোর", "harbour house"], // extra search words, Bangla and Latin
   "sources": [ { "title": "…", "publisher": "…", "url": "https://…", "date": "2025-08-02" } ], // date only if shown on the page
   "review_notes": [ "…" ]              // Bangla; conflicts, single-source facts, pages that could not be opened

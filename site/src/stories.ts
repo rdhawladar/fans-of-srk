@@ -110,8 +110,8 @@ function index(key: 'people' | 'films') {
 }
 export const people = index('people');
 export const films = index('films');
-import names from './names.json';
-export const nameOf = (l: Lang, en: string) => (l === 'bn' ? (names as Record<string, string>)[en] ?? en : en);
+const names: Record<string, string> = Object.assign({}, ...Object.values(files).map((m) => m.default.names_bn ?? {}));
+export const nameOf = (l: Lang, en: string) => (l === 'bn' ? names[en] ?? en : en);
 
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // "[2]" in a paragraph becomes a small link to source 2.
