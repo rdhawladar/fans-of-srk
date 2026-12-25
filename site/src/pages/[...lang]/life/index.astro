@@ -17,7 +17,7 @@ const span = (list: Story[]) => { const a = list[0].year!, b = list.at(-1)!.year
     <div class="cols">
       <nav class="jump" aria-label={tr(l, 'সময়', 'Periods')}><ol>{eras.map((e) => <li><a href={`#${e.id}`}>{e[l]}</a></li>)}</ol></nav>
       <div>{eras.map((e) => <section id={e.id}><h2>{e[l]} <span>{span(e.list)}</span></h2>
-        <ol>{e.list.map((s, i) => <li style={`--t:${s.topic.color}`}><b>{i && e.list[i - 1].year === s.year ? '' : num(l, s.year!)}</b><div><a href={url(l, `/stories/${s.slug}/`)}>{s.title[l]}</a><p>{s.hook[l]}</p></div></li>)}</ol></section>)}</div>
+        <ol>{e.list.map((s, i) => <li style={`--t:${s.topic.color}`}><b>{i && e.list[i - 1].year === s.year ? '' : <>{s.about && <small>{tr(l, 'আনুমানিক', 'about')}</small>}{num(l, s.year!)}</>}</b><div><a href={url(l, `/stories/${s.slug}/`)}>{s.title[l]}</a><p>{s.hook[l]}</p></div></li>)}</ol></section>)}</div>
     </div>
   </div>
 </Base>
@@ -25,6 +25,7 @@ const span = (list: Story[]) => { const a = list[0].year!, b = list.at(-1)!.year
   .cols{display:grid;grid-template-columns:220px minmax(0,46rem);gap:56px}
   .jump ol{position:sticky;top:88px}.jump a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:var(--muted)}.jump a:hover{color:var(--gold)}
   section+section{margin-top:56px}h2{padding-bottom:12px;border-bottom:1px solid var(--line)}h2 span{color:var(--muted);font:400 1.05rem/1 var(--sans);margin-left:8px;white-space:nowrap}
+  li>b small{display:block;font:400 14px/1.3 var(--sans);color:var(--muted)}
   li>b{font:700 1.45rem/1.5 var(--serif);color:var(--t)}section li{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
   section li a{font:700 1.2rem/1.5 var(--serif);text-decoration:none}section li a:hover{text-decoration:underline}section li p{color:var(--muted);font-size:16px;line-height:1.6;margin-top:2px}
   @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:22px}.jump{overflow-x:auto;margin-inline:calc(-1*var(--pad));padding-inline:var(--pad);scrollbar-width:none}.jump ol{position:static;display:flex;gap:20px;white-space:nowrap}section li{grid-template-columns:66px 1fr;gap:10px}li>b{font-size:1.2rem}}

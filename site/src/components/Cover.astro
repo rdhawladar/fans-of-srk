@@ -27,7 +27,7 @@ const art: Record<string, string> = {
   'books-documentary': '<path d="M60 28C44 16 24 14 8 18v80c16-4 36-2 52 10 16-12 36-14 52-10V18C96 14 76 16 60 28zM60 28v80"/>',
 };
 art['baba-meye'] = art.family; art.king = art.comeback; art.career = art['iconic-films'];
-const label = s.year ? num(l, s.year) : '';
+const label = s.year && !s.about ? num(l, s.year) : '';
 const flip = seed % 2 === 1, tone = 9 + (seed % 3) * 5;
 ---
 <svg class="cover" viewBox="0 0 640 360" aria-hidden="true" style={`background:color-mix(in oklab,${c} ${tone}%,#0d0c0b)`}>

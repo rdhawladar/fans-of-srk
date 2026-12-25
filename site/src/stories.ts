@@ -7,7 +7,7 @@ export type Lang = 'bn' | 'en';
 export type Block = { p?: string; h?: string; quote?: string; by?: string; source?: number; translated?: boolean };
 export type Source = { title: string; url: string; publisher?: string; date?: string };
 export type Story = {
-  id: string; slug: string; draft: boolean; category: string; topic: Topic; year: number | null;
+  id: string; slug: string; draft: boolean; category: string; topic: Topic; year: number | null; about: boolean;
   title: Record<Lang, string>; hook: Record<Lang, string>; body: Record<Lang, Block[]>;
   people: string[]; films: string[]; aliases: string[]; sources: Source[];
   published: string | null; updated: string | null; featured: boolean;
@@ -61,7 +61,7 @@ const tidy = (b: Block[]) => b.map((x) => ({ ...x, p: x.p && curl(x.p), h: x.h &
 function normalise(s: any): Story {
   const category = s.category ?? s.series;
   return {
-    id: s.id, slug: s.slug, draft: s.status === 'pending_review', category, topic: topicOf(category), year: s.event_year ?? null,
+    id: s.id, slug: s.slug, draft: s.status === 'pending_review', category, topic: topicOf(category), year: s.event_year ?? null, about: s.year_estimated === true,
     title: { bn: curl(s.title_bn), en: curl(s.title_en) },
     hook: { bn: curl(s.hook_line_bn), en: curl(s.hook_line_en ?? s.subtitle_en?.split(/(?<=[.!?]) /)[0]) },
     body: {

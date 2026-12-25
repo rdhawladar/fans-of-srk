@@ -9,7 +9,7 @@ const lead = newest.find((s) => s.featured) ?? newest[0];
 const rest = newest.filter((s) => s !== lead);
 const side = rest.slice(0, 2), latest = rest.slice(2, 8);
 // Up to eight moments, spread evenly over his life, one per year.
-const years = lifeOrder.filter((s, i, a) => i === 0 || a[i - 1].year !== s.year);
+const years = lifeOrder.filter((s) => !s.about).filter((s, i, a) => i === 0 || a[i - 1].year !== s.year);
 const step = Math.max(1, (years.length - 1) / 7);
 const moments = years.length >= 6 ? [...new Set(Array.from({ length: 8 }, (_, i) => years[Math.min(years.length - 1, Math.round(i * step))]))] : [];
 const shelves = topics.map((t) => ({ t, n: stories.filter((s) => s.topic === t).length })).filter((x) => x.n > 1);

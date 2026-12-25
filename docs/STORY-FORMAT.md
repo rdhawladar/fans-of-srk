@@ -8,6 +8,7 @@ Voice and style: [review/tone-guide.md](review/tone-guide.md). Topics: [review/s
   "id": "s12", "slug": "mangalore-harbour-house", "kind": "article",
   "status": "pending_review",          // only a human changes this to "approved"
   "category": "childhood-parents",     // copied from the plan
+  "year_estimated": true,              // only when no source gives the year; the site then says "about" and leaves it off the cover
   "event_year": 1965,                  // when the main event happened (number); used for life order
   "title_bn": "…", "title_en": "…",    // say what the story is about, in words people search for
   "hook_line_bn": "…", "hook_line_en": "…", // one natural sentence, 60-150 characters; also the search description
