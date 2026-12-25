@@ -14,7 +14,7 @@ function checkArticle(s) {
   if (!Number.isInteger(s.event_year)) fail(s.id, 'event_year must be a number');
   if (s.status !== 'pending_review' && !/^\d{4}-\d\d-\d\d$/.test(s.published_at || '')) fail(s.id, 'an approved article needs published_at (use npm run approve)');
   for (const n of [...(s.people || []), ...(s.films || [])]) if (!s.names_bn?.[n]) fail(s.id, `names_bn has no Bangla for "${n}"`);
-  if (s.script_bn) fail(s.id, 'an article must not have script_bn (it would trigger paid narration)');
+  if (s.kind === 'article' && s.script_bn) fail(s.id, 'an article must not have script_bn (it would trigger paid narration)');
   if (new Set((s.sources || []).map((x) => x.url)).size < 2) fail(s.id, 'needs at least two different sources');
   for (const k of ['body_bn', 'body_en']) {
     const blocks = Array.isArray(s[k]) ? s[k] : [];
@@ -41,8 +41,9 @@ for (const s of loadStories()) {
     if (seen.has(s[k])) fail(s.id, `${k} "${s[k]}" is also used by ${seen.get(s[k])}`);
     seen.set(s[k], s.file);
   }
-  if (article) checkArticle(s);
-  for (const k of article ? ARTICLE_REQUIRED : REQUIRED) if (s[k] == null || s[k] === '') fail(s.id, `missing ${k}`);
+  // A story with a script can carry a website article too (body_bn); it meets the same rules.
+  if (article || s.body_bn) checkArticle(s);
+  for (const k of [...(article ? [] : REQUIRED), ...(article || s.body_bn ? ARTICLE_REQUIRED : [])]) if (s[k] == null || s[k] === '') fail(s.id, `missing ${k}`);
   if (!STATUSES.includes(s.status)) fail(s.id, `bad status ${s.status}`);
   if (!Array.isArray(s.sources) || s.sources.length === 0) fail(s.id, 'needs at least one source');
   for (const src of s.sources || []) if (!/^https?:\/\//.test(src.url || '')) fail(s.id, `bad source url ${src.url}`);

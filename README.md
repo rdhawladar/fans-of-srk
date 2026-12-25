@@ -12,18 +12,22 @@ stories/*.json ──► photocard + carousel PNG   (tools/render-cards.mjs)
               └──► website + PWA              (site/, Astro, Bangla/English)
 ```
 
+Most stories are website-only articles (`"kind": "article"`): no script, so no narration, video or cards. Format: [docs/STORY-FORMAT.md](docs/STORY-FORMAT.md). Voice: [docs/review/tone-guide.md](docs/review/tone-guide.md).
+
 ## Rules (enforced by `npm run validate`)
 - Only true, public stories with at least one source link. No invented quotes or events.
 - Fan-page disclaimer in every caption, on the site and in every video.
 - No real photos or film clips in automated output. No AI imitation of anyone's face or voice.
 - No stories about minors (AbRam).
-- A story is `pending_review` until a human changes it to `approved`. Only approved stories are published or voiced.
+- A story is `pending_review` until a human approves it with `npm run approve -- s12 s13`. Only approved stories are published or voiced.
 
 ## Quick start
 ```bash
 npm ci && npm run validate          # check stories
 npm run cards                       # out/cards/<id>-<slug>/photocard.png, carousel-01..N.png
 (cd site && npm ci && INCLUDE_DRAFTS=1 npm run build)   # preview site with drafts
+node tools/make-story-og.mjs        # share images; run after every site build
+npm run approve -- s12 s13          # approve stories and set their publish date
 (cd video && npm ci && npx remotion studio src/index.ts) # preview videos
 ALLOW_UNAPPROVED=1 node video/render.mjs s01 reel --frames=0-90 --scale=0.5   # quick test render
 node tools/tts.mjs s01                                     # approved story → out/audio/s01.mp3 + s01.timing.json
@@ -38,7 +42,7 @@ CHROME_PATH=... node tools/make-og.mjs                     # site/public/og.png 
 
 ## Daily flow
 1. 11 PM Bangladesh time, the **Nightly research** workflow drafts one story and opens a pull request.
-2. You read it on your phone, check the sources, change `"status"` to `"approved"`, merge.
+2. You read it on your phone, check the sources, approve it (`npm run approve -- <id>`, or change `"status"` to `"approved"` and add `"published_at"`), merge.
 3. **Publish** runs: site deploy, photocard/carousel, narration, reel and YouTube video, posting pack (all as downloadable artifacts).
 4. Post with Buffer/Metricool (or Meta Business Suite) at the suggested times.
 
