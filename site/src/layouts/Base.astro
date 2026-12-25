@@ -337,7 +337,10 @@ const isAbout = path.startsWith(`${base}about`);
           f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
           f.referrerPolicy = 'strict-origin-when-cross-origin';
           f.allowFullscreen = true;
-          fac.replaceChildren(f); fac.classList.add('live');
+          // A player inside a <button> loses clicks in some browsers, so a plain box takes the button's place.
+          var box = document.createElement('div');
+          fac.getAttributeNames().forEach(function (n) { if (n === 'class' || n.indexOf('data-astro-cid') === 0) box.setAttribute(n, fac.getAttribute(n)); });
+          box.classList.add('live'); box.appendChild(f); fac.replaceWith(box); f.focus();
         };
       }
       document.addEventListener('astro:page-load', init);
