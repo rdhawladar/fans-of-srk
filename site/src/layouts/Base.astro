@@ -1,355 +1,103 @@
 ---
-import { ClientRouter } from 'astro:transitions';
-interface Props { title?: string; description?: string; page?: 'home' | 'story' | 'page'; headTitle?: string }
-const {
-  title,
-  description = 'শাহরুখ খানের জানা-অজানা গল্প, সোর্সসহ। A fan page for Shah Rukh Khan stories, with sources.',
-  page = 'page',
-  headTitle,
-} = Astro.props;
-const full = title ? `${title} · Fans of SRK` : 'Fans of SRK';
-const base = import.meta.env.BASE_URL;
-const ogImage = new URL(`${base}og.png`, Astro.site).href;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const path = Astro.url.pathname;
-const isHome = path === base || path === base.replace(/\/$/, '');
-const isAbout = path.startsWith(`${base}about`);
+import '../styles/global.css';
+import { tr, url, topics, stories, contactEmail, type Lang } from '../stories';
+interface Props {
+  l: Lang; path: string; title: string; description: string; section?: string; other?: boolean; noindex?: boolean;
+  type?: 'website' | 'article'; graph?: object[]; image?: string; published?: string | null; updated?: string | null; h?: string;
+}
+// path: address without the language part, e.g. "/stories/x/". other: false when the page has no version in the other language.
+const { l, path, title, description, section, other = true, noindex = false, type = 'website', graph = [], image = '/og.png', published, updated } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const full = title.includes('Fans of SRK') ? title : `${title} | Fans of SRK`;
+const o: Lang = l === 'bn' ? 'en' : 'bn';
+const nav = [
+  ['stories', '/stories/', tr(l, 'গল্প', 'Stories')], ['life', '/life/', tr(l, 'জীবন', 'Life')],
+  ['people', '/people/', tr(l, 'মানুষ', 'People')], ['films', '/films/', tr(l, 'ছবি', 'Films')],
+];
+const used = topics.filter((t) => stories.some((s) => s.topic === t));
+const org = { '@type': 'Organization', '@id': abs('/#org'), name: 'Fans of SRK', url: abs('/'), logo: abs('/icons/icon-512.png'), description: 'Unofficial fan site. Not affiliated with Shah Rukh Khan.' };
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, ...graph] }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="bn" data-lang="bn">
+<html lang={l}>
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{full}</title>
   <meta name="description" content={description} />
+  {noindex ? <meta name="robots" content="noindex,follow" /> : <>
+    <link rel="canonical" href={abs(url(l, path))} />
+    {other && <><link rel="alternate" hreflang="bn" href={abs(url('bn', path))} /><link rel="alternate" hreflang="en" href={abs(url('en', path))} /><link rel="alternate" hreflang="x-default" href={abs(url('bn', path))} /></>}
+  </>}
   <meta name="theme-color" content="#0a0a0a" />
-  <meta name="color-scheme" content="dark" />
-  <link rel="manifest" href={`${base}manifest.webmanifest`} />
-  <link rel="icon" href={`${base}icons/icon-192.png`} />
-  <link rel="apple-touch-icon" href={`${base}icons/icon-192.png`} />
-  <link rel="canonical" href={canonical} />
-  <meta property="og:type" content={page === 'story' ? 'article' : 'website'} />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <meta property="og:type" content={type} />
   <meta property="og:site_name" content="Fans of SRK" />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:title" content={full} />
+  <meta property="og:locale" content={l === 'bn' ? 'bn_BD' : 'en_US'} />
+  <meta property="og:url" content={abs(url(l, path))} />
+  <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={ogImage} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image" content={abs(image)} />
+  <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={title} />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preload" href={`${base}fonts/noto-serif-bengali-bengali-800-normal.woff2`} as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href={`${base}fonts/noto-sans-bengali-bengali-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
-  <ClientRouter />
-  <slot name="head" />
-  <style is:global>
-    @font-face{font-family:'NSB';font-weight:400;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-400-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
-    @font-face{font-family:'NSB';font-weight:700;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-700-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
-    @font-face{font-family:'NSB';font-weight:800;font-display:swap;src:url('/fonts/noto-sans-bengali-bengali-800-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
-    @font-face{font-family:'NSB';font-weight:400;font-display:swap;src:url('/fonts/noto-sans-bengali-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-    @font-face{font-family:'NSB';font-weight:700;font-display:swap;src:url('/fonts/noto-sans-bengali-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-    @font-face{font-family:'NSB';font-weight:800;font-display:swap;src:url('/fonts/noto-sans-bengali-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-    @font-face{font-family:'NSerB';font-weight:800;font-display:swap;src:url('/fonts/noto-serif-bengali-bengali-800-normal.woff2') format('woff2');unicode-range:U+0980-09FF,U+200C-200D,U+25CC}
-    @font-face{font-family:'NSerB';font-weight:800;font-display:swap;src:url('/fonts/noto-serif-bengali-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-
-    :root{
-      --bg:#0a0a0a;--bg2:#17130a;--gold:#d4af37;--gold2:#f1d98a;--text:#f5f1e6;--muted:#a39a80;
-      --line:rgba(212,175,55,.22);--line2:rgba(212,175,55,.5);--card:rgba(255,255,255,.028);--glass:rgba(10,10,10,.62);
-      --sans:'NSB',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'NSerB','NSB',Georgia,serif;
-      --gutter:clamp(16px,4vw,32px);--wide:1180px;--measure:38rem;
-      --hdr:64px;--ease:cubic-bezier(.22,1,.36,1);--dur:.6s;
-    }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
-    body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.8;font-size:clamp(17px,1.05vw + 13px,19px);min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-    a{color:var(--gold2);text-underline-offset:.2em}
-    ::selection{background:var(--gold);color:var(--bg)}
-    :focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:4px}
-    button{font:inherit;color:inherit}
-    [data-l]{display:none}
-    html[data-lang='bn'] [data-l='bn'],html[data-lang='en'] [data-l='en']{display:revert}
-    html[data-lang='en'] body{font-size:clamp(17px,1vw + 13px,18px)}
-
-    /* ---------- atmosphere ---------- */
-    .stage{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
-    .stage .glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
-    .stage .g1{width:60vmax;height:60vmax;left:50%;top:-35vmax;transform:translateX(-50%);background:radial-gradient(closest-side,#2a2210,transparent 70%);animation:drift1 26s ease-in-out infinite alternate}
-    .stage .g2{width:40vmax;height:40vmax;right:-15vmax;top:40vh;background:radial-gradient(closest-side,rgba(212,175,55,.12),transparent 70%);animation:drift2 32s ease-in-out infinite alternate}
-    .stage .g3{width:36vmax;height:36vmax;left:-14vmax;bottom:-10vmax;background:radial-gradient(closest-side,rgba(212,175,55,.08),transparent 70%);animation:drift1 38s ease-in-out infinite alternate-reverse}
-    @keyframes drift1{to{transform:translate(-46%,6vmax)}}
-    @keyframes drift2{to{transform:translate(-8vmax,-10vmax)}}
-    .stage .grain{position:absolute;inset:-50%;width:200%;height:200%;opacity:.06;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-    .spot{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%),rgba(212,175,55,.085),transparent 60%)}
-    @media (hover:hover) and (pointer:fine){body.has-spot .spot{opacity:1}}
-
-    /* ---------- header ---------- */
-    .hd{position:sticky;top:0;z-index:50;height:var(--hdr);transition:background .4s,border-color .4s,box-shadow .4s,height .4s var(--ease)}
-    .hd::before{content:'';position:absolute;inset:0;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);background:var(--glass);opacity:0;transition:opacity .4s;border-bottom:1px solid transparent}
-    .hd.on{height:56px}
-    .hd.on::before{opacity:1;border-bottom-color:var(--line)}
-    .hd .in{position:relative;height:100%;max-width:var(--wide);margin:0 auto;padding:0 var(--gutter);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
-    .brand{display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:14px;white-space:nowrap}
-    .brand svg{width:34px;height:26px;flex:none}
-    .brand .shine{background:linear-gradient(100deg,var(--gold) 0 35%,#fff6d2 50%,var(--gold) 65% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-    @keyframes shine{0%{background-position:120% 0}100%{background-position:-140% 0}}
-    .hd-mid{min-width:0;display:flex;justify-content:center}
-    .hd-title{max-width:52ch;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s var(--ease)}
-    .hd.show-title .hd-title{opacity:1;transform:none}
-    .nav{display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
-    .nav a{position:relative;text-decoration:none;color:var(--text);font-weight:700;font-size:15px;padding:6px 2px}
-    .nav a::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
-    .nav a:hover::after,.nav a[aria-current]::after{transform:scaleX(1);transform-origin:left}
-    .lang{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:999px;padding:3px;background:rgba(255,255,255,.03);cursor:pointer;isolation:isolate}
-    .lang span{position:relative;z-index:1;padding:3px 11px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--muted);transition:color .3s;display:block!important;line-height:1.6}
-    .lang i{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--gold);transition:transform .4s var(--ease)}
-    html[data-lang='bn'] .lang .l-bn,html[data-lang='en'] .lang .l-en{color:var(--bg)}
-    html[data-lang='en'] .lang i{transform:translateX(100%)}
-
-    /* reading progress */
-    .progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;background:linear-gradient(90deg,var(--gold),var(--gold2));transform-origin:0 50%;transform:scaleX(var(--p,0));pointer-events:none;display:none}
-    body[data-page='story'] .progress{display:block}
-    @supports (animation-timeline: scroll()){
-      body[data-page='story'] .progress{animation:grow linear both;animation-timeline:scroll(root)}
-      @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-    }
-
-    /* ---------- layout primitives ---------- */
-    main{flex:1;position:relative;z-index:1}
-    .wrap{width:100%;max-width:var(--wide);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
-    .narrow{max-width:calc(var(--measure) + 2*var(--gutter))}
-    .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
-    .eyebrow::before{content:'';width:26px;height:1px;background:var(--gold)}
-    .display{font-family:var(--serif);font-weight:800;line-height:1.28;letter-spacing:-.005em;text-wrap:balance}
-    h1.display{font-size:clamp(2rem,5.2vw,4.4rem)}
-    h2.display{font-size:clamp(1.6rem,3.2vw,2.6rem)}
-    .lead{color:var(--muted);font-size:clamp(1.05rem,1.2vw + .6rem,1.3rem);line-height:1.75;max-width:var(--measure)}
-    .tag{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.08em;background:var(--gold);color:var(--bg);padding:2px 12px;border-radius:30px;line-height:1.7}
-    .tag.ghost{background:transparent;color:var(--gold);border:1px solid var(--line2)}
-    .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:12px 22px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid var(--line2);color:var(--text);background:rgba(255,255,255,.03);transition:transform .35s var(--ease),background .3s,border-color .3s,color .3s}
-    .btn:hover{transform:translateY(-2px);border-color:var(--gold);background:rgba(212,175,55,.1)}
-    .btn.solid{background:var(--gold);color:var(--bg);border-color:var(--gold)}
-    .btn.solid:hover{background:var(--gold2)}
-    .btn svg{width:18px;height:18px}
-    .rule{display:flex;align-items:center;gap:16px;color:var(--gold);margin:48px auto;max-width:var(--measure)}
-    .rule::before,.rule::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line2))}
-    .rule::after{background:linear-gradient(90deg,var(--line2),transparent)}
-    .notice{border-left:3px solid var(--gold);padding:12px 18px;background:rgba(212,175,55,.07);border-radius:0 10px 10px 0;margin:28px 0;font-size:.95em;color:var(--text)}
-    .prose h2{font-family:var(--serif);font-weight:800;color:var(--gold2);font-size:1.35rem;margin:36px 0 10px;line-height:1.4}
-    .prose p+p{margin-top:14px}
-    .prose{max-width:var(--measure)}
-
-    /* reveal on scroll */
-    .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}
-    .rv.in{opacity:1;transform:none}
-
-    /* ---------- footer ---------- */
-    .ft{position:relative;z-index:1;margin-top:80px;border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,rgba(23,19,10,.7))}
-    .ft .in{max-width:var(--wide);margin:0 auto;padding:44px var(--gutter) calc(28px + env(safe-area-inset-bottom));display:grid;gap:26px;grid-template-columns:1.4fr 1fr 1fr}
-    .ft .brand{font-size:15px}
-    .ft p{color:var(--muted);font-size:15px;line-height:1.7;margin-top:12px;max-width:40ch}
-    .ft h4{color:var(--gold);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
-    .ft ul{list-style:none;display:grid;gap:6px}
-    .ft li a{color:var(--text);text-decoration:none;font-size:15px}
-    .ft li a:hover{color:var(--gold2)}
-    .ft .tiny{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    @media (max-width:760px){.ft .in{grid-template-columns:1fr 1fr}.ft .in>:first-child{grid-column:1/-1}}
-
-    @media (max-width:640px){
-      .hd .in{grid-template-columns:auto 1fr auto;gap:8px}
-      .brand{letter-spacing:.14em;font-size:12.5px;gap:7px}.brand svg{width:28px;height:21px}
-      .nav{gap:8px}.nav a{font-size:14px;padding:6px 0}
-      .lang span{padding:2px 9px;font-size:12px}
-      .hd-title{display:none}
-    }
-
-    /* view transitions */
-    ::view-transition-old(root){animation:vt-out .28s ease both}
-    ::view-transition-new(root){animation:vt-in .45s var(--ease) both}
-    @keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
-    @keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
-    ::view-transition-group(hd){animation-duration:0s}
-
-    @media (prefers-reduced-motion:reduce){
-      *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
-      .rv{opacity:1;transform:none}
-      .stage .glow{animation:none}
-      ::view-transition-old(root),::view-transition-new(root){animation:none}
-    }
-  </style>
-  <script is:inline>
-    (function () {
-      function apply() {
-        var l = 'bn';
-        try { l = localStorage.getItem('lang') || 'bn'; } catch (e) {}
-        document.documentElement.setAttribute('data-lang', l);
-        document.documentElement.setAttribute('lang', l);
-      }
-      apply();
-      document.addEventListener('astro:after-swap', apply);
-    })();
-  </script>
+  {published && <meta property="article:published_time" content={`${published}T00:00:00+06:00`} />}
+  {(updated ?? published) && <meta property="article:modified_time" content={`${updated ?? published}T00:00:00+06:00`} />}
+  {l === 'bn' && <><link rel="preload" href="/fonts/noto-serif-bengali-bengali-700-normal.woff2" as="font" type="font/woff2" crossorigin /><link rel="preload" href="/fonts/noto-sans-bengali-bengali-400-normal.woff2" as="font" type="font/woff2" crossorigin /></>}
+  <script is:inline type="application/ld+json" set:html={ld} />
 </head>
-<body data-page={page}>
-  <div class="stage" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="grain"></div></div>
-  <div class="spot" aria-hidden="true"></div>
-  <div class="progress" aria-hidden="true"></div>
-
-  <header class="hd" id="hd" transition:name="hd" transition:animate="none">
-    <div class="in">
-      <a class="brand" href={base} aria-label="Fans of SRK, home">
-        <svg viewBox="0 0 64 48" fill="currentColor" aria-hidden="true"><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z"/><rect x="6" y="42" width="52" height="5" rx="2"/></svg>
-        <span class="shine">Fans of SRK</span>
-      </a>
-      <div class="hd-mid"><span class="hd-title" id="hdTitle">{headTitle}</span></div>
-      <nav class="nav" aria-label="Main">
-        <a href={base} aria-current={isHome ? 'page' : undefined}><span data-l="bn">গল্প</span><span data-l="en">Stories</span></a>
-        <a href={`${base}about/`} aria-current={isAbout ? 'page' : undefined}><span data-l="bn">পরিচিতি</span><span data-l="en">About</span></a>
-        <button class="lang" id="langBtn" type="button" aria-label="Switch language / ভাষা বদলান"><i aria-hidden="true"></i><span class="l-bn">বাং</span><span class="l-en">EN</span></button>
+<body>
+  <a class="skip" href="#main">{tr(l, 'মূল লেখায় যান', 'Skip to content')}</a>
+  <header class="hd">
+    <div class="wrap in">
+      <a class="brand" href={url(l)} lang="en"><svg viewBox="0 0 64 48" width="30" height="22" fill="currentColor" aria-hidden="true"><path d="M6 40 2 12l16 12L32 6l14 18 16-12-4 28Z"/><rect x="6" y="42" width="52" height="5" rx="2"/></svg>Fans of SRK</a>
+      <nav class="nav" aria-label={tr(l, 'প্রধান মেনু', 'Main menu')}>
+        {nav.map(([id, p, label]) => <a href={url(l, p)} aria-current={section === id ? 'true' : undefined}>{label}</a>)}
       </nav>
+      <a class="ic" href={`${url(l, '/stories/')}#q`} aria-label={tr(l, 'গল্প খুঁজুন', 'Search stories')}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+      <a class="lang" href={url(o, other ? path : '/')} hreflang={o} lang={o}>{o === 'en' ? 'English' : 'বাংলা'}</a>
     </div>
   </header>
-
-  <main><slot /></main>
-
+  <main id="main"><slot /></main>
   <footer class="ft">
-    <div class="in">
+    <div class="wrap in">
       <div>
-        <a class="brand" href={base}><svg viewBox="0 0 64 48" width="30" height="22" fill="currentColor" aria-hidden="true"><path d="M6 40 L2 12 L18 24 L32 6 L46 24 L62 12 L58 40 Z"/><rect x="6" y="42" width="52" height="5" rx="2"/></svg>Fans of SRK</a>
-        <p><span data-l="bn">শাহরুখ খানের সত্যি গল্প, প্রকাশ্য সূত্র থেকে, সোর্সসহ। প্রতিটা লেখা একজন মানুষ পড়ে তবেই প্রকাশ হয়।</span><span data-l="en">True stories about Shah Rukh Khan from public sources, each one cited. A person reads every piece before it goes live.</span></p>
+        <p class="ft-b" lang="en">Fans of SRK</p>
+        <p>{tr(l, 'ভক্তদের বানানো সাইট। শাহরুখ খান বা তাঁর প্রতিষ্ঠানের সঙ্গে এর কোনো সম্পর্ক নেই।', 'Made by fans. Not affiliated with Shah Rukh Khan or his companies.')}</p>
       </div>
-      <div>
-        <h4><span data-l="bn">পাতা</span><span data-l="en">Pages</span></h4>
-        <ul>
-          <li><a href={base}><span data-l="bn">সব গল্প</span><span data-l="en">All stories</span></a></li>
-          <li><a href={`${base}about/`}><span data-l="bn">পরিচিতি ও নিয়ম</span><span data-l="en">About & rules</span></a></li>
-          <li><a href={`${base}privacy/`}><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy policy</span></a></li>
-        </ul>
-      </div>
-      <div>
-        <h4><span data-l="bn">নীতি</span><span data-l="en">Principles</span></h4>
-        <ul>
-          <li><span data-l="bn">কোনো বানানো উক্তি নেই</span><span data-l="en">No invented quotes</span></li>
-          <li><span data-l="bn">প্রতিটা দাবির সোর্স</span><span data-l="en">A source for every claim</span></li>
-          <li><span data-l="bn">কোনো অ্যানালিটিক্স বা কুকি নেই</span><span data-l="en">No analytics, no cookies</span></li>
-        </ul>
-      </div>
-      <div class="tiny">
-        <span><span data-l="bn">অনুরাগীদের তৈরি পেজ, শাহরুখ খানের সাথে এর কোনো সম্পর্ক নেই।</span><span data-l="en">Fan page, not affiliated with Shah Rukh Khan.</span></span>
-        <span>© {new Date().getFullYear()} Fans of SRK</span>
-      </div>
+      {used.length > 0 && <nav aria-label={tr(l, 'বিষয়', 'Topics')}><p class="ft-h">{tr(l, 'বিষয়', 'Topics')}</p><ul>{used.map((t) => <li><a href={url(l, `/topics/${t.id}/`)}>{t[l]}</a></li>)}</ul></nav>}
+      <nav aria-label={tr(l, 'সাইট', 'Site')}><p class="ft-h">{tr(l, 'সাইট', 'Site')}</p><ul>
+        <li><a href={url(l, '/stories/')}>{tr(l, 'সব গল্প', 'All stories')}</a></li>
+        <li><a href={url(l, '/about/')}>{tr(l, 'আমাদের কথা', 'About us')}</a></li>
+        {contactEmail && <li><a href={`mailto:${contactEmail}`}>{tr(l, 'ভুল জানান', 'Report a mistake')}</a></li>}
+        <li><a href={url(l, '/privacy/')}>{tr(l, 'গোপনীয়তা', 'Privacy')}</a></li>
+      </ul></nav>
     </div>
   </footer>
-
-  <script is:inline>
-    (function () {
-      if (window.__fos) return; window.__fos = true;
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // Language toggle (event delegation survives page swaps).
-      document.addEventListener('click', function (e) {
-        if (!e.target.closest || !e.target.closest('#langBtn')) return;
-        var n = document.documentElement.getAttribute('data-lang') === 'bn' ? 'en' : 'bn';
-        document.documentElement.setAttribute('data-lang', n);
-        document.documentElement.setAttribute('lang', n);
-        try { localStorage.setItem('lang', n); } catch (err) {}
-      });
-
-      // Pointer spotlight (desktop only).
-      if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
-        var spot = document.querySelector('.spot');
-        var raf = 0, px = 0, py = 0;
-        document.addEventListener('pointermove', function (e) {
-          px = e.clientX; py = e.clientY;
-          document.body.classList.add('has-spot');
-          if (!raf) raf = requestAnimationFrame(function () {
-            raf = 0; if (spot) { spot.style.setProperty('--mx', px + 'px'); spot.style.setProperty('--my', py + 'px'); }
-          });
-        }, { passive: true });
-        // Card glow follows the pointer.
-        document.addEventListener('pointermove', function (e) {
-          var c = e.target.closest && e.target.closest('.card');
-          if (!c) return;
-          var r = c.getBoundingClientRect();
-          c.style.setProperty('--cx', (e.clientX - r.left) + 'px');
-          c.style.setProperty('--cy', (e.clientY - r.top) + 'px');
-        }, { passive: true });
-      }
-
-      // Header state + reading progress fallback.
-      var hd = null, heroEnd = null, supportsSDA = CSS.supports && CSS.supports('animation-timeline: scroll()');
-      function onScroll() {
-        var y = window.scrollY || 0;
-        if (hd) {
-          hd.classList.toggle('on', y > 8);
-          if (heroEnd) hd.classList.toggle('show-title', y > heroEnd);
-        }
-        if (!supportsSDA && document.body.dataset.page === 'story') {
-          var max = document.documentElement.scrollHeight - innerHeight;
-          document.documentElement.style.setProperty('--p', max > 0 ? Math.min(1, y / max) : 0);
-        }
-      }
-      addEventListener('scroll', onScroll, { passive: true });
-
-      // Reveal on scroll.
-      var io = ('IntersectionObserver' in window) && !reduce ? new IntersectionObserver(function (es) {
-        es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) : null;
-
-      function init() {
-        hd = document.getElementById('hd');
-        var hero = document.querySelector('[data-hero]');
-        heroEnd = hero ? hero.offsetTop + hero.offsetHeight - 80 : null;
-        document.querySelectorAll('.rv').forEach(function (el) {
-          if (io) io.observe(el); else el.classList.add('in');
-        });
-        onScroll();
-        // Beat rail follows the pinned card in view.
-        var slots = document.querySelectorAll('.beat-slot'), rail = document.querySelectorAll('.rail li');
-        if (slots.length && rail.length && 'IntersectionObserver' in window) {
-          var bio = new IntersectionObserver(function (es) {
-            es.forEach(function (en) {
-              if (!en.isIntersecting) return;
-              var i = +en.target.dataset.i;
-              rail.forEach(function (li, j) { li.classList.toggle('active', j === i); li.classList.toggle('done', j < i); });
-            });
-          }, { rootMargin: '-45% 0px -45% 0px' });
-          slots.forEach(function (sl) { bio.observe(sl); });
-        }
-        // Share / copy buttons.
-        var share = document.getElementById('shareBtn');
-        if (share) share.onclick = function () {
-          var data = { title: document.title, url: location.href };
-          if (navigator.share) navigator.share(data).catch(function () {});
-          else copy();
-        };
-        var cp = document.getElementById('copyBtn');
-        function copy() {
-          var done = function () { if (cp) { cp.classList.add('done'); setTimeout(function () { cp.classList.remove('done'); }, 1800); } };
-          if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
-        }
-        if (cp) cp.onclick = copy;
-        // Trailer facade.
-        var fac = document.querySelector('.facade');
-        if (fac) fac.onclick = function () {
-          var id = fac.getAttribute('data-id');
-          var f = document.createElement('iframe');
-          f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
-          f.title = fac.getAttribute('data-title') || 'Trailer';
-          f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
-          f.referrerPolicy = 'strict-origin-when-cross-origin';
-          f.allowFullscreen = true;
-          // A player inside a <button> loses clicks in some browsers, so a plain box takes the button's place.
-          var box = document.createElement('div');
-          fac.getAttributeNames().forEach(function (n) { if (n === 'class' || n.indexOf('data-astro-cid') === 0) box.setAttribute(n, fac.getAttribute(n)); });
-          box.classList.add('live'); box.appendChild(f); fac.replaceWith(box); f.focus();
-        };
-      }
-      document.addEventListener('astro:page-load', init);
-      if (document.readyState !== 'loading') init(); else document.addEventListener('DOMContentLoaded', init);
-
-      if ('serviceWorker' in navigator) {
-        addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
-      }
-    })();
-  </script>
+  <script is:inline>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})</script>
 </body>
 </html>
+<style>
+  .hd{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+  .hd .in{display:flex;align-items:center;min-height:64px;gap:6px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:700;text-decoration:none;white-space:nowrap;min-height:44px;margin-right:auto}
+  .nav{display:flex}
+  .nav a,.lang{display:flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font-weight:700;font-size:16.5px;white-space:nowrap}
+  .nav a:hover,.lang:hover,.ic:hover{color:var(--gold)}
+  .nav a[aria-current]{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+  .ic{display:grid;place-items:center;width:44px;height:44px}
+  .lang{border-left:1px solid var(--line);padding-right:0}
+  @media(max-width:700px){
+    .hd .in{flex-wrap:wrap;min-height:0;gap:0}
+    .brand{min-height:52px}
+    .nav{order:9;width:calc(100% + 2*var(--pad));margin-inline:calc(-1*var(--pad));padding-inline:calc(var(--pad) - 12px);border-top:1px solid var(--line);justify-content:space-between}
+    .nav a{padding:0 12px;flex:1;justify-content:center}
+  }
+  .ft{margin-top:clamp(64px,9vw,110px);border-top:1px solid var(--line);background:var(--bg2);font-size:16px;color:var(--muted)}
+  .ft .in{display:grid;gap:28px;grid-template-columns:2fr 1fr 1fr;padding-block:40px}
+  .ft p{max-width:26rem}.ft-b{color:var(--gold);font-weight:700}.ft-h{color:var(--text);font-weight:700}
+  .ft li a{display:flex;align-items:center;min-height:40px;text-decoration:none}.ft li a:hover{color:var(--gold);text-decoration:underline}
+  @media(max-width:700px){.ft .in{grid-template-columns:1fr 1fr}.ft .in>div{grid-column:1/-1}.ft li a{min-height:44px}}
+</style>

@@ -1,0 +1,119 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import Cover from '../../components/Cover.astro';
+import { stories, newest, lifeOrder, topics, trailer, tr, url, num, nameOf, people, minutes, langPaths, MIN_PAGE } from '../../stories';
+export const getStaticPaths = () => langPaths;
+const { l } = Astro.props;
+const lead = newest.find((s) => s.featured) ?? newest[0];
+const rest = newest.filter((s) => s !== lead);
+const side = rest.slice(0, 2), latest = rest.slice(2, 8);
+// Up to eight moments, spread evenly over his life, one per year.
+const years = lifeOrder.filter((s, i, a) => i === 0 || a[i - 1].year !== s.year);
+const step = Math.max(1, (years.length - 1) / 7);
+const moments = years.length >= 6 ? [...new Set(Array.from({ length: 8 }, (_, i) => years[Math.min(years.length - 1, Math.round(i * step))]))] : [];
+const shelves = topics.map((t) => ({ t, n: stories.filter((s) => s.topic === t).length })).filter((x) => x.n > 1);
+const faces = people.filter((p) => p.stories.length >= MIN_PAGE).slice(0, 8);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const graph = [{ '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name: 'Fans of SRK', alternateName: 'ফ্যানস অফ এসআরকে', inLanguage: ['bn', 'en'], publisher: { '@id': abs('/#org') } }];
+---
+<Base l={l} path="/" graph={graph}
+  title={tr(l, 'শাহরুখ খানের জীবন, পরিবার ও সিনেমার গল্প', 'Shah Rukh Khan: life, family and film stories')}
+  description={tr(l, 'শাহরুখ খানের ছেলেবেলা, মা-বাবা, গৌরী, সিনেমা আর পুরস্কারের গল্প, সহজ বাংলায়। কোনটা কোথা থেকে জানা, লেখার শেষে দেওয়া আছে।', "Stories from Shah Rukh Khan's childhood, family, films and awards, with the sources listed under each one.")}>
+  <div class="wrap">
+    <div class="intro">
+      <h1>{tr(l, 'শাহরুখ খানকে নিয়ে যত গল্প', 'Stories about Shah Rukh Khan')}</h1>
+      <p>{tr(l, 'পুরোনো সাক্ষাৎকার আর খবরের পাতায় শাহরুখ খানের কত গল্প ছড়িয়ে আছে। আমরা সেগুলো খুঁজে এনে সহজ করে বলি।', 'Years of interviews and newspaper pages are full of good stories about him. We find them and tell them simply.')}</p>
+    </div>
+    {lead && <div class={`top ${side.length ? '' : 'solo'}`}>
+      <article class="card lead" style={`--t:${lead.topic.color}`}>
+        <Cover s={lead} l={l} />
+        <p class="topic">{lead.topic[l]}</p>
+        <h2><a href={url(l, `/stories/${lead.slug}/`)}>{lead.title[l]}</a></h2>
+        <p class="sum">{lead.hook[l]}</p>
+        <p class="meta">{tr(l, `${num(l, minutes(lead, l))} মিনিটের পড়া`, `${minutes(lead, l)} min read`)}</p>
+      </article>
+      {side.length > 0 && <div class="side">{side.map((s) => <Card s={s} l={l} />)}</div>}
+    </div>}
+  </div>
+
+  {latest.length > 0 && <section class="wrap sec">
+    <div class="sec-h"><h2>{tr(l, 'নতুন গল্প', 'New stories')}</h2><a href={url(l, '/stories/')}>{tr(l, `সব গল্প (${num(l, stories.length)}টি)`, `All ${stories.length} stories`)}</a></div>
+    <div class="grid">{latest.map((s) => <Card s={s} l={l} />)}</div>
+  </section>}
+
+  {moments.length > 0 && <section class="wrap sec">
+    <div class="sec-h"><h2>{tr(l, 'তাঁর জীবনের কয়েকটা দিন', 'A few days from his life')}</h2><a href={url(l, '/life/')}>{tr(l, 'পুরো জীবন', 'The whole life')}</a></div>
+    <ol class="days">{moments.map((s) => <li style={`--t:${s.topic.color}`}><b>{num(l, s.year!)}</b><a href={url(l, `/stories/${s.slug}/`)}>{s.title[l]}</a></li>)}</ol>
+  </section>}
+
+  {shelves.length > 2 && <section class="wrap sec">
+    <div class="sec-h"><h2>{tr(l, 'বিষয় ধরে পড়ুন', 'Read by topic')}</h2></div>
+    <ul class="shelves">{shelves.map(({ t, n }) => <li style={`--t:${t.color}`}><a href={url(l, `/topics/${t.id}/`)}><strong>{t[l]}</strong><span>{tr(l, `${num(l, n)}টি গল্প`, `${n} stories`)}</span></a></li>)}</ul>
+  </section>}
+
+  {faces.length > 3 && <section class="wrap sec">
+    <div class="sec-h"><h2>{tr(l, 'তাঁর গল্পে বারবার আসেন যাঁরা', 'People who keep turning up')}</h2><a href={url(l, '/people/')}>{tr(l, 'সবার তালিকা', 'Everyone')}</a></div>
+    <ul class="faces">{faces.map((p) => <li><a href={url(l, `/people/${p.slug}/`)}>{nameOf(l, p.name)}<span>{tr(l, `${num(l, p.stories.length)}টি গল্প`, `${p.stories.length} stories`)}</span></a></li>)}</ul>
+  </section>}
+
+  {trailer && <section class="wrap sec" id="trailer">
+    <div class="sec-h"><h2>{tr(l, '“কিং”-এর ট্রেলার', 'The King trailer')}</h2></div>
+    <div class="player">
+      <a class="play" href={`https://www.youtube.com/watch?v=${trailer.id}`} data-id={trailer.id} data-title="KING | Official Hindi Trailer">
+        <span class="disc"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="cap"><strong lang="en">KING</strong>{tr(l, 'অফিশিয়াল হিন্দি ট্রেলার চালান', 'Play the official Hindi trailer')}</span>
+      </a>
+    </div>
+    <p class="note">{tr(l, 'ভিডিওটা রেড চিলিজ এন্টারটেইনমেন্টের ইউটিউব চ্যানেলের। চালালে ইউটিউব নিজের কুকি বসাতে পারে।', 'From the Red Chillies Entertainment YouTube channel. YouTube may set its own cookies when you play it.')}</p>
+  </section>}
+</Base>
+<script is:inline>
+  (function () {
+    var a = document.querySelector('.play'); if (!a) return;
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.id + '?autoplay=1&rel=0';
+      f.title = a.dataset.title; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+      a.replaceWith(f); f.focus();
+    });
+  })();
+</script>
+<style>
+  .intro{padding-block:clamp(20px,3.5vw,40px) clamp(18px,2.5vw,28px)}
+  .intro h1{font-size:clamp(1.55rem,3vw,2.3rem)}
+  .intro p{color:var(--muted);max-width:44rem;margin-top:4px}
+  .top{display:grid;gap:32px;grid-template-columns:2fr 1fr}
+  .top.solo{grid-template-columns:minmax(0,52rem)}
+  .lead h2{font-size:clamp(1.55rem,3.4vw,2.6rem);margin-top:2px}
+  .lead h2 a{text-decoration:none}.lead h2 a::after{content:'';position:absolute;inset:0}
+  .lead:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+  .lead .sum{font-size:1.08rem!important}
+  .side{display:grid;gap:28px;align-content:start}
+  .side :global(p.sum),.side :global(p.meta){display:none}
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px}
+  .days b{display:block;font:700 2rem/1.3 var(--serif);color:var(--t)}
+  .days a{text-decoration:none;font-weight:700;line-height:1.55;display:inline-block}.days a:hover{text-decoration:underline}
+  .shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .shelves a{display:flex;flex-direction:column;justify-content:flex-end;min-height:132px;padding:18px 20px;background:var(--t);color:#12100c;border-radius:6px;text-decoration:none}
+  .shelves strong{font:700 1.45rem/1.4 var(--serif)}.shelves span{font-size:16px}
+  .shelves a:hover strong{text-decoration:underline;text-decoration-thickness:1px}
+  .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px}
+  .faces a{display:flex;flex-direction:column;justify-content:center;min-height:76px;border-bottom:1px solid var(--line);font:700 1.15rem/1.5 var(--serif);text-decoration:none}
+  .faces span{font:400 15px/1.4 var(--sans);color:var(--muted)}.faces a:hover{color:var(--gold)}
+  .player{aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;position:relative}
+  .player :global(iframe){position:absolute;inset:0;width:100%;height:100%;border:0}
+  .play{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;background:linear-gradient(160deg,#3a0f0c,#0d0c0b 70%)}
+  .disc{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--gold);color:#12100c}
+  .play:hover .disc{background:#f1d98a}
+  .cap{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(12px,2.5vw,26px)}
+  .cap strong{display:block;font:700 clamp(1.5rem,5vw,3.4rem)/1.2 var(--serif)}
+  .note{color:var(--muted);font-size:15px;margin-top:12px}
+  @media(max-width:860px){.top{grid-template-columns:1fr}.shelves,.days{grid-template-columns:1fr 1fr}.faces{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.side :global(.card){display:grid;grid-template-columns:120px 1fr;gap:14px}.side :global(.cover){margin:0}.side :global(h3){font-size:1.1rem}
+    .shelves a{min-height:112px;padding:14px}.shelves strong{font-size:1.2rem}.disc{width:64px;height:64px}
+    .days{grid-template-columns:1fr;gap:16px}.days li{display:grid;grid-template-columns:86px 1fr;align-items:baseline}.days b{font-size:1.5rem}}
+</style>

@@ -40,6 +40,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --prefix site
       - run: npm --prefix site run build
+      - name: Share image for every story
+        run: npm ci && node tools/make-story-og.mjs
       # Vercel serves the site this job already built (Build Output API), so Vercel runs no build of its own
       # and only approved stories ever reach it.
       - name: Deploy to Vercel
@@ -51,7 +53,7 @@ jobs:
         run: |
           rm -rf .vercel/output && mkdir -p .vercel/output
           cp -R site/dist .vercel/output/static
-          echo '{"version":3}' > .vercel/output/config.json
+          cp site/vercel-output.json .vercel/output/config.json
           npx --yes vercel@69 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
       - name: Deploy skipped
         if: env.HAS_VERCEL != 'true'

@@ -1,0 +1,74 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import { stories, newest, topics, tr, url, num, nameOf, langPaths } from '../../../stories';
+export const getStaticPaths = () => langPaths;
+const { l } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const used = topics.map((t) => ({ t, n: stories.filter((s) => s.topic === t).length })).filter((x) => x.n);
+// Everything a reader might type, in both scripts.
+const hay = (s: (typeof stories)[number]) => [s.title.bn, s.title.en, s.hook[l], s.topic.bn, s.topic.en, s.year ?? '', ...s.aliases,
+  ...[...s.people, ...s.films].flatMap((n) => [n, nameOf('bn', n)])].join(' ');
+const graph = [{ '@type': 'CollectionPage', name: tr(l, 'সব গল্প', 'All stories'), url: abs(url(l, '/stories/')), inLanguage: l,
+  mainEntity: { '@type': 'ItemList', itemListElement: newest.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(url(l, `/stories/${s.slug}/`)), name: s.title[l] })) } }];
+---
+<Base l={l} path="/stories/" section="stories" graph={graph} title={tr(l, 'শাহরুখ খানের সব গল্প', 'All Shah Rukh Khan stories')}
+  description={tr(l, 'শাহরুখ খানের জীবন, পরিবার, সিনেমা, পরিচালক আর ভক্তদের সব গল্প এক জায়গায়। নাম, ছবি বা সাল লিখে খুঁজুন।', 'Every story in one place: his life, family, films, directors and fans. Search by name, film or year.')}>
+  <div class="wrap">
+    <div class="page-h"><h1>{tr(l, 'সব গল্প', 'All stories')}</h1></div>
+    <form class="find" role="search" hidden>
+      <label for="q">{tr(l, 'নাম, ছবি বা সাল লিখে খুঁজুন', 'Search by name, film or year')}</label>
+      <input id="q" type="search" name="q" autocomplete="off" />
+      <label for="sort" class="sl">{tr(l, 'সাজান', 'Sort')}</label>
+      <select id="sort" name="sort"><option value="">{tr(l, 'নতুন আগে', 'Newest first')}</option><option value="life">{tr(l, 'জীবনের ক্রমে', 'In life order')}</option></select>
+    </form>
+    <ul class="chips" aria-label={tr(l, 'বিষয়', 'Topics')}>{used.map(({ t, n }) => <li><a href={url(l, `/topics/${t.id}/`)} data-t={t.id} style={`--t:${t.color}`}>{t[l]} <span>{num(l, n)}</span></a></li>)}</ul>
+    <p class="count" aria-live="polite">{tr(l, `${num(l, stories.length)}টি গল্প`, `${stories.length} stories`)}</p>
+    <div id="list">{newest.map((s, i) => <Card s={s} l={l} row level="h2" attrs={{ 'data-topic': s.topic.id, 'data-year': String(s.year ?? 9999), 'data-i': String(i), 'data-s': hay(s) }} />)}</div>
+    <p class="none" hidden>{tr(l, 'এমন কোনো গল্প পাওয়া গেল না। বানান বদলে দেখুন, বা ওপর থেকে একটা বিষয় বেছে নিন।', 'No story matches. Try another spelling, or pick a topic above.')} <button class="btn" type="button" id="clear">{tr(l, 'সব গল্প দেখুন', 'Show all stories')}</button></p>
+  </div>
+</Base>
+<script>
+  // Bangla letters like য় can be stored two ways, and readers mix Bangla and Latin digits. Make both sides equal.
+  const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/[\u200b-\u200d“”"'’.,:]/g, '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+  const bn = document.documentElement.lang === 'bn';
+  const num = (n: number) => (bn ? String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : String(n));
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const list = $<HTMLElement>('#list'), q = $<HTMLInputElement>('#q'), sort = $<HTMLSelectElement>('#sort');
+  const rows = [...list.children] as HTMLElement[], chips = [...document.querySelectorAll<HTMLAnchorElement>('.chips a')];
+  const text = new Map(rows.map((r) => [r, norm(r.dataset.s!)]));
+  const p = new URLSearchParams(location.search);
+  let topic = p.get('topic') ?? ''; q.value = p.get('q') ?? ''; sort.value = p.get('sort') ?? '';
+  $<HTMLElement>('.find').hidden = false;
+  function run(save = true) {
+    const words = norm(q.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const r of rows) { const ok = (!topic || r.dataset.topic === topic) && words.every((w) => text.get(r)!.includes(w)); r.hidden = !ok; if (ok) n++; }
+    const key = sort.value === 'life' ? 'year' : 'i';
+    list.append(...rows.sort((a, b) => +a.dataset[key]! - +b.dataset[key]! || +a.dataset.i! - +b.dataset.i!));
+    chips.forEach((c) => (c.dataset.t === topic ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    $<HTMLElement>('.count').textContent = bn ? `${num(n)}টি গল্প` : `${n} ${n === 1 ? 'story' : 'stories'}`;
+    $<HTMLElement>('.none').hidden = n > 0;
+    if (save) { const u = new URLSearchParams(); if (q.value) u.set('q', q.value); if (topic) u.set('topic', topic); if (sort.value) u.set('sort', sort.value); history.replaceState(null, '', location.pathname + (u.size ? `?${u}` : '')); }
+  }
+  q.addEventListener('input', () => run()); sort.addEventListener('change', () => run());
+  $('.find').addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
+  chips.forEach((c) => c.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); topic = topic === c.dataset.t ? '' : c.dataset.t!; run(); }));
+  $('#clear').addEventListener('click', () => { topic = ''; q.value = ''; run(); });
+  if (location.hash === '#q') q.focus();
+  addEventListener('hashchange', () => { if (location.hash === '#q') q.focus(); });
+  run(false);
+</script>
+<style>
+  .page-h{padding-bottom:16px}
+  .find{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin-bottom:18px}.find[hidden]{display:none}
+  .find label{font-size:15px;color:var(--muted);grid-row:1}.find .sl{grid-column:2}
+  .find input,.find select{min-height:50px;background:var(--bg2);border:1px solid #6b6148;border-radius:6px;padding:6px 14px;width:100%;grid-row:2}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips a{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:1px solid var(--t);border-radius:6px;color:var(--t);font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap}
+  .chips a:hover{text-decoration:underline}.chips a[aria-current]{background:var(--t);color:#12100c}.chips span{font-weight:400}
+  .count{margin-top:22px;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .none{padding-block:28px}.none .btn{margin-top:12px;display:flex}
+  :global([hidden]){display:none!important}
+  @media(max-width:700px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding-inline:var(--pad);scrollbar-width:none}.find{grid-template-columns:1fr}.find label,.find input,.find select,.find .sl{grid-row:auto;grid-column:1}}
+</style>

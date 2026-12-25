@@ -1,22 +1,16 @@
 ---
-import Base from '../layouts/Base.astro';
-import brand from '../../../brand/brand.json';
-const email: string = brand.contact_email;
-const UPDATED = { bn: '২৪ ডিসেম্বর, ২০২৬', en: '24 December 2026' };
+import Base from '../../../layouts/Base.astro';
+import { tr, langPaths, contactEmail as email } from '../../../stories';
+export const getStaticPaths = () => langPaths;
+const { l } = Astro.props;
 ---
-<Base title="গোপনীয়তা নীতি / Privacy policy" description="Fans of SRK privacy policy: what this fan site and its YouTube uploads do and don't collect." page="page">
-  <section class="wrap narrow page-hero" data-hero>
-  <h1><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy policy</span></h1>
-  <p class="lead"><span data-l="bn">সর্বশেষ হালনাগাদ: {UPDATED.bn}</span><span data-l="en">Last updated: {UPDATED.en}</span></p>
-  <div class="notice"><strong>Fans of SRK</strong> – Fan page, not affiliated with Shah Rukh Khan.</div>
-  </section>
-  <section class="wrap narrow prose">
-
-  <div data-l="bn">
+<Base l={l} path="/privacy/" title={tr(l, 'গোপনীয়তা নীতি', 'Privacy policy')} description={tr(l, 'এই সাইট আপনার কোনো তথ্য সংগ্রহ করে কি না, আর ইউটিউব ভিডিও চালালে কী হয়।', 'What this fan site and its YouTube uploads do and do not collect.')}>
+  <div class="text page-h"><h1>{tr(l, 'গোপনীয়তা নীতি', 'Privacy policy')}</h1><p>{tr(l, 'সর্বশেষ হালনাগাদ: ২৫ ডিসেম্বর ২০২৬', 'Last updated: 25 December 2026')}</p></div>
+  <div class="text prose">{l === 'bn' ? <>
     <h2>আমরা কী সংগ্রহ করি</h2>
     <p>কিছুই না। এই সাইটে কোনো অ্যাকাউন্ট, ফর্ম, বিজ্ঞাপন বা অ্যানালিটিক্স নেই। আমরা নিজেরা কোনো কুকি বসাই না।</p>
     <h2>আপনার ডিভাইসে যা থাকে</h2>
-    <p>আপনি বাংলা না English বেছে নিয়েছেন, সেটা আপনার ব্রাউজারের localStorage-এ থাকে। অফলাইনে পড়ার জন্য একটা service worker পাতাগুলো আপনার ব্রাউজারে ক্যাশ করে। এগুলো আমাদের কাছে আসে না। ব্রাউজারের সাইট ডেটা মুছলেই সব চলে যায়।</p>
+    <p>অফলাইনে পড়ার জন্য একটা service worker আপনার দেখা কিছু পাতা ব্রাউজারে রেখে দেয়। এগুলো আমাদের কাছে আসে না। ব্রাউজারের সাইট ডেটা মুছলেই সব চলে যায়।</p>
     <h2>হোস্টিং</h2>
     <p>সাইটটা Vercel-এ চলে। পাতা পৌঁছে দিতে আর নিরাপত্তার জন্য Vercel আপনার IP ঠিকানার মতো প্রযুক্তিগত তথ্য প্রক্রিয়া করতে পারে। দেখুন <a href="https://vercel.com/legal/privacy-policy" rel="noopener noreferrer" target="_blank">Vercel-এর গোপনীয়তা নীতি</a>।</p>
     <h2>YouTube</h2>
@@ -28,13 +22,11 @@ const UPDATED = { bn: '২৪ ডিসেম্বর, ২০২৬', en: '24 D
     <p>এই নীতি বদলালে এই পাতায় তারিখসহ জানানো হবে।</p>
     <h2>যোগাযোগ</h2>
     <p>{email ? <a href={`mailto:${email}`}>{email}</a> : 'আমাদের ফেসবুক পেজে মেসেজ পাঠান।'}</p>
-  </div>
-
-  <div data-l="en">
+  </> : <>
     <h2>What we collect</h2>
     <p>Nothing. This site has no accounts, forms, ads or analytics, and sets no cookies of its own.</p>
     <h2>What stays on your device</h2>
-    <p>Your language choice (Bangla or English) is kept in your browser's localStorage. A service worker caches pages in your browser so they work offline. None of this is sent to us, and clearing the site's data in your browser removes it.</p>
+    <p>A service worker keeps some of the pages you visit in your browser so they work offline. None of this is sent to us, and clearing the site's data in your browser removes it.</p>
     <h2>Hosting</h2>
     <p>The site is served by Vercel. To deliver pages and keep them secure, Vercel may process technical data such as your IP address. See the <a href="https://vercel.com/legal/privacy-policy" rel="noopener noreferrer" target="_blank">Vercel privacy policy</a>.</p>
     <h2>YouTube</h2>
@@ -46,11 +38,5 @@ const UPDATED = { bn: '২৪ ডিসেম্বর, ২০২৬', en: '24 D
     <p>If this policy changes, this page will say so, with a new date.</p>
     <h2>Contact</h2>
     <p>{email ? <a href={`mailto:${email}`}>{email}</a> : 'Send a message to our Facebook page.'}</p>
-  </div>
-  </section>
+  </>}</div>
 </Base>
-<style>
-  .page-hero{padding-top:48px;display:grid;gap:14px}
-  .page-hero .lead{font-size:1rem}
-  .prose{padding-top:10px}
-</style>

@@ -1,0 +1,15 @@
+---
+import Cover from './Cover.astro';
+import { url, minutes, num, tr, type Lang, type Story } from '../stories';
+interface Props { s: Story; l: Lang; row?: boolean; level?: 'h2' | 'h3'; attrs?: Record<string, string> }
+const { s, l, row = false, level: H = 'h3', attrs = {} } = Astro.props;
+---
+<article class={row ? 'row' : 'card'} style={`--t:${s.topic.color}`} {...attrs}>
+  <Cover s={s} l={l} />
+  <div>
+    <p class="topic">{s.topic[l]}{s.draft && <span class="draft">{tr(l, 'খসড়া', 'Draft')}</span>}</p>
+    <H><a href={url(l, `/stories/${s.slug}/`)}>{s.title[l]}</a></H>
+    <p class="sum">{s.hook[l]}</p>
+    {!row && <p class="meta">{tr(l, `${num(l, minutes(s, l))} মিনিটের পড়া`, `${minutes(s, l)} min read`)}</p>}
+  </div>
+</article>

@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { tr, langPaths, contactEmail } from '../../../stories';
+export const getStaticPaths = () => langPaths;
+const { l } = Astro.props;
+---
+<Base l={l} path="/about/" title={tr(l, 'আমাদের কথা', 'About us')} description={tr(l, 'ফ্যানস অফ এসআরকে কী, গল্পগুলো কোথা থেকে আসে, আর লেখা কীভাবে তৈরি হয়।', 'What Fans of SRK is, where the stories come from and how they are written.')}>
+  <div class="text page-h"><h1>{tr(l, 'আমাদের কথা', 'About us')}</h1></div>
+  <div class="text prose">
+    {l === 'bn' ? <>
+      <p>ফ্যানস অফ এসআরকে শাহরুখ-ভক্তের বানানো একটা সাইট। শাহরুখ খান, তাঁর পরিবার বা রেড চিলিজের সঙ্গে আমাদের কোনো সম্পর্ক নেই।</p>
+      <p>শাহরুখকে নিয়ে অনেক কথাই ঘুরে বেড়ায়, সব ঠিক না। তাই যে গল্পের ভরসা করার মতো সূত্র পাই, শুধু সেটাই লিখি। তাঁর মুখে এমন কোনো কথা বসাই না, যেটা তিনি বলেননি।</p>
+      <h2>গল্পগুলো কীভাবে লেখা হয়</h2>
+      <p>শাহরুখের সাক্ষাৎকার, খবরের কাগজ আর পুরস্কারের তালিকা ঘেঁটে গল্পগুলো লেখা। খোঁজাখুঁজি আর প্রথম খসড়ার কাজে আমরা এআইয়ের সাহায্য নিই। একজন মানুষ অনুমোদন না দেওয়া পর্যন্ত কোনো লেখা সাইটে ওঠে না।</p>
+      <p>লেখার ভেতরে ছোট ছোট সংখ্যা দেখবেন। সেগুলোতে চাপ দিলে জানতে পারবেন, কথাটা কোথা থেকে পাওয়া। দুই জায়গায় দুই রকম লেখা থাকলে আমরা সেটাও বলে দিই।</p>
+      <h2>যা আমরা করি না</h2>
+      <p>এআই দিয়ে কারও চেহারা বা গলা নকল করি না। ছোটদের নিয়ে গল্প লিখি না। আর এটা ভক্তদের সাইট, তাই অফিশিয়াল লোগো বা ছবির পোস্টারও ব্যবহার করি না।</p>
+      {contactEmail && <><h2>ভুল পেলে</h2><p>কোনো ভুল চোখে পড়লে <a href={`mailto:${contactEmail}`}>{contactEmail}</a> ঠিকানায় লিখুন। দেখে ঠিক করে দেব।</p></>}
+    </> : <>
+      <p>Fans of SRK is a fan-made site. It has no connection with Shah Rukh Khan, his family or Red Chillies.</p>
+      <p>A lot gets said about him, and not all of it is right. We only write a story when we can find sources worth trusting, and we never put words in his mouth.</p>
+      <h2>How the stories are written</h2>
+      <p>They are pieced together from his interviews, newspaper reports and award records. We use AI to help with research and first drafts. Nothing goes on the site until a person has approved it.</p>
+      <p>The small numbers in the text show where each fact came from. When two sources disagree, we say so.</p>
+      <h2>What we don't do</h2>
+      <p>We don't imitate anyone's face or voice with AI. We don't write stories about children. And because this is a fan site, we don't use official logos or film posters.</p>
+      {contactEmail && <><h2>Found a mistake?</h2><p>Write to <a href={`mailto:${contactEmail}`}>{contactEmail}</a> and we will look into it.</p></>}
+    </>}
+  </div>
+</Base>

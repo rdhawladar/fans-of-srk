@@ -1,0 +1,6 @@
+---
+import Directory from '../../../components/Directory.astro';
+import { langPaths, people as all, MIN_PAGE } from '../../../stories';
+export const getStaticPaths = () => langPaths.flatMap((p) => all.filter((x) => x.stories.length >= MIN_PAGE).map((one) => ({ params: { ...p.params, name: one.slug }, props: { ...p.props, one } })));
+---
+<Directory l={Astro.props.l} kind="people" one={Astro.props.one} />

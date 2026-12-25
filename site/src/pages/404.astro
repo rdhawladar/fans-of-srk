@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { newest } from '../stories';
+---
+<Base l="bn" path="/404/" other={false} noindex title="পাতাটা পাওয়া গেল না" description="এই ঠিকানায় কোনো পাতা নেই।">
+  <div class="wrap"><div class="page-h"><h1>পাতাটা পাওয়া গেল না</h1><p>ঠিকানাটা হয়তো বদলে গেছে, বা লিখতে ভুল হয়েছে। <a href="/stories/">সব গল্প</a> থেকে খুঁজে দেখতে পারেন। <span lang="en">Page not found. <a href="/en/stories/">See all stories in English</a>.</span></p></div>
+  <div class="grid">{newest.slice(0, 3).map((s) => <Card s={s} l="bn" level="h2" />)}</div></div>
+</Base>
