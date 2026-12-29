@@ -1,0 +1,84 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import Cover from '../../../components/Cover.astro';
+import { stories, related, nextInLife, tr, url, num, nameOf, people, films, minutes, longDate, rich, domainOf, contactEmail, langPaths, slugify, MIN_PAGE } from '../../../stories';
+export const getStaticPaths = () => langPaths.flatMap((p) => stories.map((s) => ({ params: { ...p.params, slug: s.slug }, props: { ...p.props, s } })));
+const { l, s } = Astro.props;
+const path = `/stories/${s.slug}/`;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const page = abs(url(l, path));
+const more = related(s), next = nextInLife(s);
+const hub = (key: 'people' | 'films', n: string) => (key === 'people' ? people : films).find((x) => x.slug === slugify(n) && x.stories.length >= MIN_PAGE);
+const names = [...s.people.map((n) => ['people', n] as const), ...s.films.map((n) => ['films', n] as const)].filter(([k, n]) => hub(k, n));
+const dates = s.published ? { datePublished: `${s.published}T00:00:00+06:00`, dateModified: `${s.updated ?? s.published}T00:00:00+06:00` } : {};
+const srk = { '@type': 'Person', name: tr(l, 'শাহরুখ খান', 'Shah Rukh Khan'), sameAs: 'https://en.wikipedia.org/wiki/Shah_Rukh_Khan' };
+const graph = [
+  { '@type': 'Article', '@id': `${page}#article`, mainEntityOfPage: page, headline: s.title[l], description: s.hook[l], inLanguage: l, ...dates, image: abs(`/og/${l}/${s.slug}.jpg`),
+    author: { '@type': 'Organization', name: 'Fans of SRK', url: abs(url(l, '/about/')) }, publisher: { '@id': abs('/#org') }, about: srk, citation: s.sources.map((x) => x.url) },
+  { '@type': 'BreadcrumbList', itemListElement: [[tr(l, 'গল্প', 'Stories'), '/stories/'], [s.topic[l], `/topics/${s.topic.id}/`], [s.title[l], path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(url(l, p)) })) },
+];
+const hasName = /শাহরুখ|Shah Rukh/.test(s.title[l]);
+---
+<Base l={l} path={path} section="stories" type="article" noindex={s.draft} image={`/og/${l}/${s.slug}.jpg`} published={s.published} updated={s.updated} graph={graph}
+  title={hasName ? s.title[l] : tr(l, `${s.title[l]}: শাহরুখ খানের গল্প`, `${s.title[l]}: a Shah Rukh Khan story`)} description={s.hook[l]}>
+  <div class="bar" aria-hidden="true"></div>
+  <article style={`--t:${s.topic.color}`}>
+    <header class="text top">
+      <nav class="crumb" aria-label={tr(l, 'আপনি এখানে', 'Breadcrumb')}><a href={url(l, '/stories/')}>{tr(l, 'গল্প', 'Stories')}</a> / <a class="topic" href={url(l, `/topics/${s.topic.id}/`)}>{s.topic[l]}</a>{s.draft && <span class="draft">{tr(l, 'খসড়া, এখনো প্রকাশিত নয়', 'Draft, not published')}</span>}</nav>
+      <h1>{s.title[l]}</h1>
+      <p class="hook">{s.hook[l]}</p>
+      <p class="meta">
+        {s.published && <span>{tr(l, 'প্রকাশ', 'Published')} <time datetime={s.published}>{longDate(l, s.published)}</time></span>}
+        {s.updated && s.updated !== s.published && <span>{tr(l, 'হালনাগাদ', 'Updated')} <time datetime={s.updated}>{longDate(l, s.updated)}</time></span>}
+        <span>{tr(l, `${num(l, minutes(s, l))} মিনিটের পড়া`, `${minutes(s, l)} min read`)}</span>
+        <a href="#sources">{tr(l, `${num(l, s.sources.length)}টি সূত্র`, `${s.sources.length} sources`)}</a>
+      </p>
+    </header>
+    <div class="pic"><Cover s={s} l={l} /></div>
+    <div class="text prose">
+      {s.body[l].map((b) => b.h ? <h2>{b.h}</h2>
+        : b.quote ? <blockquote><p>{`“${b.quote}”`}</p><footer>{b.by}{b.translated && tr(l, ' (অনুবাদ)', ' (translated)')}{b.source && <Fragment set:html={rich(l, ` [${b.source}]`)} />}</footer></blockquote>
+        : <p set:html={rich(l, b.p!)} />)}
+    </div>
+    <div class="text end">
+      {names.length > 0 && <p class="names">{tr(l, 'এই গল্পে আছেন ও আছে:', 'In this story:')} {names.map(([k, n], i) => <>{i > 0 && ', '}<a href={url(l, `/${k}/${slugify(n)}/`)}>{nameOf(l, n)}</a></>)}</p>}
+      <p class="share no-print" hidden><button class="btn" type="button" id="share">{tr(l, 'গল্পটা পাঠান', 'Share this story')}</button> <span id="copied" role="status" data-m={tr(l, 'লিংক কপি হয়েছে', 'Link copied')}></span></p>
+      <section id="sources"><h2>{tr(l, 'কোথা থেকে জেনেছি', 'Where this comes from')}</h2>
+        <ol>{s.sources.map((x, i) => <li id={`src-${i + 1}`}><span>{num(l, i + 1)}</span><a href={x.url} rel="noopener" target="_blank">{x.title}</a> <small>{x.publisher ?? domainOf(x.url)}{x.date && /^\d{4}-\d\d-\d\d$/.test(x.date) && `, ${longDate(l, x.date)}`}</small></li>)}</ol>
+        {contactEmail && <p class="muted">{tr(l, 'কোনো ভুল চোখে পড়লে', 'Spotted a mistake?')} <a href={`mailto:${contactEmail}?subject=${encodeURIComponent(s.slug)}`}>{tr(l, 'আমাদের জানান', 'Tell us')}</a></p>}
+      </section>
+    </div>
+  </article>
+  {more.length > 0 && <section class="wrap sec no-print"><div class="sec-h"><h2>{tr(l, 'আরও পড়ুন', 'Read next')}</h2></div><div class="grid">{more.map((x) => <Card s={x} l={l} />)}</div></section>}
+  {next && !more.includes(next) && <section class="wrap sec no-print"><a class="after" href={url(l, `/stories/${next.slug}/`)} style={`--t:${next.topic.color}`}><span>{tr(l, `জীবনের পরের গল্প, ${num(l, next.year!)}`, `Next in his life, ${next.year}`)}</span><strong>{next.title[l]}</strong></a></section>}
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('#share')!, c = document.querySelector<HTMLElement>('#copied')!;
+  b.parentElement!.hidden = false;
+  b.onclick = async () => {
+    try {
+      if (navigator.share) return await navigator.share({ title: document.querySelector('h1')!.textContent!, url: location.href.split('#')[0] });
+      await navigator.clipboard.writeText(location.href.split('#')[0]); c.textContent = c.dataset.m!;
+    } catch {}
+  };
+</script>
+<style>
+  .bar{position:fixed;inset:0 0 auto;height:3px;background:var(--gold);transform-origin:0 0;transform:scaleX(0);z-index:60}
+  @supports(animation-timeline:scroll()){.bar{animation:g linear both;animation-timeline:scroll()}@keyframes g{to{transform:none}}}
+  .top{padding-top:clamp(24px,4vw,48px)}
+  .crumb{font-size:16px;color:var(--muted)}.crumb a{display:inline-block;padding:8px 0;text-decoration:none}.crumb a:hover{text-decoration:underline}.crumb .topic{font-size:16px}
+  h1{font-size:clamp(1.85rem,4.2vw,2.9rem);margin-top:4px}
+  .hook{font-size:clamp(1.12rem,1.6vw,1.3rem);line-height:1.65;margin-top:14px}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--muted);font-size:15.5px;margin-top:16px}
+  .pic{max-width:calc(56rem + 2*var(--pad));margin:28px auto 36px;padding-inline:var(--pad)}.pic :global(.cover){border-radius:6px}
+  .prose{font-size:clamp(18px,1.4vw,20px);line-height:1.8}
+  .prose :global(sup){font-size:.68em;line-height:0}.prose :global(sup a){padding:4px;text-decoration:none;font-weight:700}.prose :global(sup a:hover){text-decoration:underline}
+  blockquote{margin-block:1.6em;padding-left:22px;border-left:4px solid var(--t)}blockquote p{font:700 1.35em/1.55 var(--serif)}blockquote footer{color:var(--muted);font-size:16px;margin-top:4px}
+  .end{padding-top:36px;display:grid;gap:26px}
+  .names{color:var(--muted)}.names a{color:var(--text)}
+  #sources{border-top:1px solid var(--line);padding-top:22px}#sources h2{font-size:1.3rem;margin-bottom:10px}
+  #sources li{position:relative;padding:9px 0 9px 34px;font-size:16px;line-height:1.55}#sources li:target{background:#2a2416}
+  #sources li>span{position:absolute;left:4px;color:var(--gold);font-weight:700}#sources small{color:var(--muted);font-size:15px;display:block}#sources .muted{margin-top:14px;font-size:16px}
+  .after{display:block;border-block:1px solid var(--line);padding:24px 0;text-decoration:none}.after span{color:var(--t);font-weight:700}.after strong{display:block;font:700 clamp(1.3rem,2.6vw,1.9rem)/1.45 var(--serif)}.after:hover strong{text-decoration:underline;text-decoration-thickness:1px}
+</style>

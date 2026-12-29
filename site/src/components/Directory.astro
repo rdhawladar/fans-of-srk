@@ -1,0 +1,35 @@
+---
+// /people/ and /films/ lists, and the page of one person or film.
+import Base from '../layouts/Base.astro';
+import Card from './Card.astro';
+import { people, films, tr, url, num, nameOf, MIN_PAGE, type Lang, type Story } from '../stories';
+interface Props { l: Lang; kind: 'people' | 'films'; one?: { name: string; slug: string; stories: Story[] } }
+const { l, kind, one } = Astro.props;
+const isP = kind === 'people', all = isP ? people : films;
+const big = all.filter((x) => x.stories.length >= MIN_PAGE), small = all.filter((x) => x.stories.length < MIN_PAGE).sort((a, b) => nameOf(l, a.name).localeCompare(nameOf(l, b.name), l));
+const name = one && nameOf(l, one.name);
+const path = one ? `/${kind}/${one.slug}/` : `/${kind}/`;
+const title = one ? (isP ? tr(l, `শাহরুখ খান ও ${name}`, `Shah Rukh Khan and ${name}`) : tr(l, `“${name}”: শাহরুখ খানের ছবির গল্প`, `${name}: stories from the Shah Rukh Khan film`))
+  : isP ? tr(l, 'শাহরুখ খানের পরিবার, পরিচালক ও সহকর্মীরা', "The people in Shah Rukh Khan's life") : tr(l, 'শাহরুখ খানের ছবির গল্প', 'Stories from Shah Rukh Khan films');
+const desc = one ? tr(l, `${name}-কে নিয়ে বা যেখানে ${name}-এর কথা আছে, শাহরুখ খানের এমন ${num(l, one.stories.length)}টি গল্প।`, `${one.stories.length} Shah Rukh Khan stories that feature ${name}.`)
+  : isP ? tr(l, 'মা-বাবা, গৌরী, পরিচালক, সহশিল্পী আর টিমের মানুষ। কার কথা কোন গল্পে আছে, দেখে নিন।', 'His parents, Gauri, directors, co-stars and team, and the stories they appear in.')
+  : tr(l, 'কোন ছবির কথা কোন গল্পে আছে, এখান থেকে খুঁজে নিন। এটা তাঁর সব ছবির তালিকা নয়।', 'Find the stories behind each film. This is not a full filmography.');
+---
+<Base l={l} path={path} section={kind} title={title} description={desc} noindex={!all.length}>
+  <div class="wrap">
+    <div class="page-h">{one && <a class="up" href={url(l, `/${kind}/`)}>{isP ? tr(l, 'মানুষ', 'People') : tr(l, 'ছবি', 'Films')}</a>}<h1>{one ? name : title}</h1><p>{one && !isP ? tr(l, `এই ছবির কথা আছে ${num(l, one.stories.length)}টি গল্পে।`, `${one.stories.length} stories mention this film.`) : one ? tr(l, `${num(l, one.stories.length)}টি গল্পে আছেন।`, `Appears in ${one.stories.length} stories.`) : desc}</p></div>
+    {one ? <div class="grid">{one.stories.map((s) => <Card s={s} l={l} level="h2" />)}</div> : <>
+      {!all.length && <p>{tr(l, 'এই পাতাটা তৈরি হচ্ছে। ততক্ষণ', 'This page is being built. Meanwhile, read')} <a href={url(l, '/stories/')}>{tr(l, 'সব গল্প পড়ুন', 'all the stories')}</a>.</p>}
+      {big.length > 0 && <ul class="big">{big.map((x) => <li><a href={url(l, `/${kind}/${x.slug}/`)}><strong>{nameOf(l, x.name)}</strong><span>{tr(l, `${num(l, x.stories.length)}টি গল্প`, `${x.stories.length} stories`)}</span></a></li>)}</ul>}
+      {small.length > 0 && <ul class="small">{small.map((x) => <li><strong>{nameOf(l, x.name)}</strong>{x.stories.map((s) => <a href={url(l, `/stories/${s.slug}/`)}>{s.title[l]}</a>)}</li>)}</ul>}
+    </>}
+  </div>
+</Base>
+<style>
+  .up{display:inline-block;padding:8px 0;color:var(--gold);font-weight:700}
+  .big{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:44px}
+  .big a{display:flex;flex-direction:column;justify-content:flex-end;min-height:104px;padding:14px 18px;background:var(--bg2);border-radius:6px;text-decoration:none}.big a:hover{background:#221e17}
+  .big strong{font:700 1.25rem/1.45 var(--serif)}.big span{color:var(--gold);font-size:16px}
+  .small{columns:20rem;column-gap:40px}.small li{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--line)}.small a{display:block;color:var(--muted);font-size:16px;line-height:1.6;padding:4px 0}.small a:hover{color:var(--gold)}
+  .grid :global(h2){font-size:1.3rem;margin-top:2px}.grid :global(h2 a){text-decoration:none}.grid :global(h2 a::after){content:'';position:absolute;inset:0}
+</style>

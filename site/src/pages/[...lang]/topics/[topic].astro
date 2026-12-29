@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+import { topics, lifeOrder, stories, tr, url, langPaths } from '../../../stories';
+export const getStaticPaths = () => langPaths.flatMap((p) => topics.filter((t) => stories.some((s) => s.topic === t)).map((t) => ({ params: { ...p.params, topic: t.id }, props: { ...p.props, t } })));
+const { l, t } = Astro.props;
+const list = [...lifeOrder, ...stories.filter((s) => !s.year)].filter((s) => s.topic === t);
+const abs = (p: string) => new URL(p, Astro.site).href, path = `/topics/${t.id}/`;
+const intro = tr(l, t.intro_bn, t.intro_en);
+const graph = [{ '@type': 'CollectionPage', name: t[l], url: abs(url(l, path)), inLanguage: l, mainEntity: { '@type': 'ItemList', itemListElement: list.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(url(l, `/stories/${s.slug}/`)), name: s.title[l] })) } }];
+---
+<Base l={l} path={path} section="stories" graph={graph} title={tr(l, `শাহরুখ খান: ${t.bn}`, `Shah Rukh Khan: ${t.en.toLowerCase()}`)} description={intro}>
+  <div class="wrap" style={`--t:${t.color}`}>
+    <div class="page-h"><h1 style="color:var(--t)">{t[l]}</h1><p>{intro}</p></div>
+    <div class="grid">{list.map((s) => <Card s={s} l={l} level="h2" />)}</div>
+  </div>
+</Base>
+<style>.grid :global(h2){font-size:1.3rem;margin-top:2px}.grid :global(h2 a){text-decoration:none}.grid :global(h2 a::after){content:'';position:absolute;inset:0}</style>

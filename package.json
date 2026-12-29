@@ -7,6 +7,7 @@
   "scripts": {
     "validate": "node tools/validate-stories.mjs",
     "test": "node --test tools/tts.test.mjs",
+    "approve": "node tools/approve.mjs",
     "cards": "node tools/render-cards.mjs",
     "site:build": "npm --prefix site run build"
   },

@@ -1,0 +1,6 @@
+---
+import Directory from '../../../components/Directory.astro';
+import { langPaths } from '../../../stories';
+export const getStaticPaths = () => langPaths;
+---
+<Directory l={Astro.props.l} kind="films" />
